@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased — 2026-11-30 (local browser web runs)
+
+- New embedded `local-browser-runs.md`: when a web objective runs in a Chrome or Edge on the person's own computer
+  (a loopback start URL, or a private host they ask for), how to pick the computer
+  (`qyrion devices list --platform desktop`, Local browser column) and start it
+  (`--platform web --device-ref desktop:<agent id>`), no `--view`, no `--app`, the refusal codes and their exit codes,
+  and "never fall back to a cloud browser". `cli-contract.md` gates it on `local_browser_web_runs`;
+  `execution-routing.md` and `session-workflows.md` point to it. Needs the matching Qyrion CLI (0.4.4-beta), runbridge
+  and desktop app; check the feature flag first.
+- Round 2: VPN or company hosts go to the cloud first (the person's computer when asked or when the cloud run reports
+  the page unreachable); the loopback refusal exists only where the server flag is on; the first browser is a visible
+  window, later ones are usually headless, and `qyrion sessions cancel` stops a run with no window.
+- Round 3: `busy` is "another run is starting, try again" (not "wait for a run to finish"); the CLI never prints a
+  computer's display name.
+- Sources: `docs/plans/assure-box-local-browser-web-runs-contract.md` sections 5, 9 and 12,
+  `apps/qyrion/src/qyrion/client/local_browser.py`.
+
+## Unreleased — 2026-11-13 (virtual devices)
+
+- Embedded `cli-contract.md`: `qyrion devices list --kind real|virtual` and the Kind column ("Real", "Emulator",
+  "Simulator"); the Runs on column of `qyrion apps list` from `build_target`; `qyrion apps upload` accepts `.app.zip`
+  (iOS simulator build, `--platform ios`); a build that does not fit the device is refused with the message returned.
+- Sources: `docs/plans/df-ai-device-farm-virtual-devices/contract.md` section 4, `apps/qyrion/src/qyrion/cli/main.py`.
+
 - 2026-11-23: Document explicit agent attribution for Qyrion runs.
 
 ## Unreleased — 2026-10-22 (compact session output)

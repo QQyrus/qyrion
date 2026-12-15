@@ -1,9 +1,11 @@
-"""Group, browse and search the Qyrus MCP tool list so a host sees six tools, not 310.
+"""Group, browse and search the Qyrus MCP tool list so a host sees six tools, not ~458.
 
-The hosted Qyrus MCP lists 310 tools. Offering all of them costs about 15K
-tokens of tool descriptions before any input schema, and a model choosing among
-310 near-identical names chooses worse. The bridge (`qyrus_mcp.py`) therefore
-serves a few direct tools plus three disclosure tools backed by this module:
+The hosted Qyrus MCP lists ~458 tools across Web, Mobility, Desktop, API,
+Orchestration and TDM. Offering all of them costs tens of thousands of tokens
+of tool descriptions before any input schema, and a model choosing among
+hundreds of near-identical names chooses worse. The bridge (`qyrus_mcp.py`)
+therefore serves a few direct tools plus three disclosure tools backed by this
+module:
 
     qyrus_tools        browse by service and capability, or search by words
     qyrus_tool_schema  read the full description and input schema of 1-5 tools
@@ -15,8 +17,8 @@ This is the plugin half of the contract in `docs/plans/qyrus-mcp-progressive-too
 the two are kept equal by the fixture-driven spec tests, not by an import.
 
 Pure logic only: no network, no fastmcp, no logging. It deliberately does not
-rank by semantics (keywords and a short synonym table are enough for 310 names)
-and does not decide which tools are always offered; the bridge does.
+rank by semantics (keywords and a short synonym table are enough) and does not
+decide which tools are always offered; the bridge does.
 
 Example:
     >>> catalogue = Catalogue([CatalogueTool("qyrus_web_script_get", "Get a script.", {})])
@@ -41,7 +43,7 @@ CORE_TOOLS = (
     "qyrus_guide_get",
     "qyrus_teams_get_by_api_key",
 )
-SERVICES = ("web", "api", "orchestration", "tdm")
+SERVICES = ("web", "mobility", "desktop", "api", "orchestration", "tdm")
 MISC_SERVICE = "misc"
 OTHER_CAPABILITY = "other"
 SEARCH_LIMIT = 15
@@ -52,23 +54,32 @@ CATALOGUE_TTL_SECONDS = 600
 
 SERVICE_PURPOSES = {
     "web": "Web test automation: projects, modules, scripts, steps, suites, runs, reports, schedules",
+    "mobility": "Mobile app test automation: projects, suites, scripts, steps, test sets, devices, apps, variables, runs",
+    "desktop": "Desktop app test automation: projects, modules, scripts, steps, suites, sprints, devices, runs, reports, schedules",
     "api": "API testing: projects, scripts, workflows, suites, assertions, runs, reports, schedules",
     "orchestration": "Test orchestration: workflows, folders, run configs, schedules, runs",
     "tdm": "Test data management: API, database and manual data sources",
     MISC_SERVICE: "Tools whose names do not follow qyrus_<service>_<capability>_<action>",
 }
 
-# "logs" is a noun, not an action, but `qyrus_web_run_live_logs` has no verb and only reads.
-READ_VERBS = frozenset({"get", "list", "search", "await", "preview", "describe", "download", "logs"})
+# "logs" and "availability" are nouns, not actions, but `qyrus_web_run_live_logs` and
+# `qyrus_mobility_devices_availability` have no verb and only read.
+READ_VERBS = frozenset({"get", "list", "search", "await", "preview", "describe", "download", "logs", "availability"})
 DELETE_VERBS = frozenset({"delete", "disable"})
 
 # Names whose third word is not the capability. Order matters: first prefix wins.
 CAPABILITY_OVERRIDES = (
     ("qyrus_web_test_data_table_", "data"),
     ("qyrus_web_test_lab_", "lab"),
+    ("qyrus_mobility_script_steps_", "step"),
+    ("qyrus_mobility_test_set_", "test set"),
+    ("qyrus_mobility_test_sets_", "test set"),
+    ("qyrus_mobility_global_variable_", "variable"),
+    ("qyrus_mobility_global_variables_", "variable"),
     ("qyrus_api_import_", "import"),
     ("qyrus_api_swagger_", "import"),
     ("qyrus_api_postman_", "import"),
+    ("qyrus_api_wsdl_", "import"),
     ("qyrus_orchestration_execute_multiple", "run"),
 )
 PLURAL_EXCEPTIONS = frozenset({"analytics"})
@@ -92,6 +103,27 @@ CAPABILITY_PURPOSES = {
     ("web", "runconfig"): "Run configuration for a script or suite: defaults, set, get, delete",
     ("web", "performance"): "Performance reports",
     ("web", "lab"): "Test lab: analytics, sync preview and apply",
+    ("mobility", "script"): "Mobile test scripts: create (also with steps), edit, list, execute, delete",
+    ("mobility", "step"): "Steps of a script: read, append, replace, update",
+    ("mobility", "run"): "Runs: list, status, summary, steps, cancel, retry",
+    ("mobility", "test set"): "Test sets: create, edit, clone, list, execute, delete",
+    ("mobility", "device"): "Devices and device pools: list, availability, create, edit, delete",
+    ("mobility", "variable"): "Global variables and environments: create, edit, list",
+    ("mobility", "project"): "Projects: create, edit, get, list, delete",
+    ("mobility", "suite"): "Suites: create, edit, list, delete",
+    ("mobility", "app"): "Uploaded mobile apps: list",
+    ("desktop", "script"): "Desktop test scripts: create, edit, clone, move, resequence, execute, delete",
+    ("desktop", "suite"): "Suites: create, edit, import scripts or to Test Lab, execute, delete",
+    ("desktop", "sprint"): "Sprints: create, start, complete, import suites, list, delete",
+    ("desktop", "step"): "Steps of a script: actions catalog, action schema, create, edit, list, delete",
+    ("desktop", "schedule"): "Schedules: create, edit, pause, resume, list, delete",
+    ("desktop", "environment"): "Environments: create, edit, get, list, delete",
+    ("desktop", "module"): "Modules inside a project: create, edit, get, list, disable",
+    ("desktop", "project"): "Projects: create, edit, get, list, delete",
+    ("desktop", "report"): "Run reports: search, artifacts, PDF status, share",
+    ("desktop", "run"): "Runs: status, await, cancel, retry",
+    ("desktop", "variable"): "Global variables: create, edit, list, delete",
+    ("desktop", "device"): "Desktop automation devices: list",
     ("api", "workflow"): "API workflows: create, edit, inputs, outputs, bindings, validate, execute",
     ("api", "script"): "API scripts: create (also from curl), edit, clone, move, executions",
     ("api", "schedule"): "Schedules: create, pause, resume, history, delete",
@@ -197,21 +229,27 @@ def fold_plural(word: str) -> str:
 def split_name(name: str) -> tuple[str, str]:
     """Return (service, capability) for a tool name; core tools are `("core", "")`.
 
-    A name that does not match `qyrus_<service>_<capability>_<action>` gets the
-    `misc` service and the `other` capability so a new naming never hides a tool.
+    Any `qyrus_<product>_<capability>_<action>` name derives its product from the
+    second part, so a future product is grouped under its own name rather than
+    dumped into `misc`. A name outside that shape gets `("misc", "other")` so a
+    new naming never hides a tool.
 
     Example:
         >>> split_name("qyrus_web_scripts_search")
         ('web', 'script')
-        >>> split_name("qyrus_tdm_api_source_create")
-        ('tdm', 'api source')
+        >>> split_name("qyrus_mobility_test_set_execute")
+        ('mobility', 'test set')
+        >>> split_name("qyrus_security_scan_create")
+        ('security', 'scan')
+        >>> split_name("qyrus_reports")
+        ('misc', 'other')
         >>> split_name("qyrus_guide_get")
         ('core', '')
     """
     if name in CORE_TOOLS:
         return "core", ""
     parts = name.split("_")
-    if len(parts) < 4 or parts[0] != "qyrus" or parts[1] not in SERVICES:
+    if len(parts) < 4 or parts[0] != "qyrus" or not all(parts[:4]) or parts[1] in (MISC_SERVICE, "core"):
         return MISC_SERVICE, OTHER_CAPABILITY
     service = parts[1]
     for prefix, capability in CAPABILITY_OVERRIDES:
@@ -319,7 +357,7 @@ class Catalogue:
         lines = [f"Qyrus tools: {len(self.entries)} in total, {len(core)} always offered directly. Services:"]
         for service in self._ordered_services():
             count = sum(len(v) for v in self._services[service].values())
-            lines.append(f"- {service} ({count}): {SERVICE_PURPOSES[service]}")
+            lines.append(f"- {service} ({count}): {self._service_purpose(service)}")
         if core:
             lines.append("Always offered directly (call them by name): " + ", ".join(core))
         lines.append('Next: qyrus_tools(service="<name>") for its capabilities, or qyrus_tools(query="<words>") to search.')
@@ -505,8 +543,19 @@ class Catalogue:
         return wanted if wanted in self._services else None
 
     def _ordered_services(self) -> list[str]:
-        """Return the services present: the four named ones first, then misc."""
-        return [s for s in (*SERVICES, MISC_SERVICE) if s in self._services]
+        """Return the services present: known `SERVICES` first, then derived future products alphabetically, then `misc`."""
+        known = [s for s in SERVICES if s in self._services]
+        derived = sorted(s for s in self._services if s not in SERVICES and s != MISC_SERVICE)
+        tail = [MISC_SERVICE] if MISC_SERVICE in self._services else []
+        return [*known, *derived, *tail]
+
+    def _service_purpose(self, service: str) -> str:
+        """Return a one-line description of `service`: curated for known products, or derived from capabilities."""
+        known = SERVICE_PURPOSES.get(service)
+        if known:
+            return known
+        capabilities = sorted(self._services.get(service, ()))[:6]
+        return f"{service.capitalize()} tools: {', '.join(capabilities)}" if capabilities else f"{service.capitalize()} tools"
 
     def _unknown_service(self, service: str) -> str:
         """Explain an unknown service name with the valid ones."""

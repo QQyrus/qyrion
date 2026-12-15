@@ -7,7 +7,7 @@ explicit opt-out. Deploy matching backends before releasing this client.
 See [the shared CLI contract](shared/cli-contract.md) for exact flags and
 48-hour PDF/HTML download-link behavior. This source version is unreleased.
 
-![QyrusAI](assets/qyrusai-logo.png)
+![QyrusAI](assets/qyrusai-logo-dark.svg)
 
 [Installation guide and API-key video](https://qqyrus.github.io/qyrion/)
 
@@ -286,6 +286,7 @@ bridge's logic is `scripts/qyrus_catalogue.py`.
 | `qyrus-device-testing` | Codebase/requirement-driven physical-device tests |
 | `qyrus-change-impact` | Diff-driven minimal test selection and triage |
 | `answer-qyrion-agent-questions` | Evidence-based answers to mid-run questions |
+| `qyrion-sauce-runs` | Web and mobile-browser sessions on the person's own Sauce Labs connection, without credentials or connection ids |
 
 Example requests:
 
@@ -430,7 +431,7 @@ changes. There is only one bundled Qyrus server definition.
 
 ### Antigravity
 
-The root `plugin.json` lets Antigravity load the same nine skills. For
+The root `plugin.json` lets Antigravity load the same ten skills. For
 Antigravity 2.0 or the standalone IDE, install the complete package under
 `~/.gemini/config/plugins/qyrusai-assure/` (global) or
 `<workspace>/.agents/plugins/qyrusai-assure/` (workspace-only). In Antigravity

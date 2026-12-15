@@ -1,5 +1,21 @@
 # Changelog
 
+## Element checks saved to Web Testing — 2026-12-08
+
+- Step 6 points to `references/web-element-check-export.md`: how an element check, a value captured from an element and
+  an action's expected result map to Web Testing actions, which `export` verdicts are blocked dispositions (protected
+  and one-time values, row counts, visual checks) and that each action's fields are confirmed with the schema tool and
+  `qyrus_web_steps_validate` first. Needs a Qyrion whose `sessions steps --locators --json` carries the `check`,
+  `capture` and `expectation` blocks; an older CLI returns raw steps only, so treat such a step as unmapped, not guessed.
+
+## Local browser web runs — 2026-11-30
+
+- Step 3 sends a `localhost` (or `*.localhost`, `127.x.x.x`, `::1`, `0.0.0.0`) start URL to the person's own computer
+  with `--device-ref desktop:<agent id>` and no `--view`; a private or company-only host goes to the cloud first. The
+  rules and refusal codes are in the embedded `local-browser-runs.md`. Round 2: the description and step 3 agree that
+  VPN or company hosts try the cloud first. The description names localhost/VPN apps so the
+  skill loads for them.
+
 - 2026-11-23: Document explicit agent attribution for Qyrion runs.
 
 ## Compact session output — 2026-10-22

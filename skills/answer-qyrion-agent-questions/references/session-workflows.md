@@ -1,11 +1,39 @@
 # Session names, discovery and reruns
 
-Scope: Qyrion CLI session naming and reusing Qyrion saved tests. Verified
+Scope: Qyrion CLI session naming, report links and reusing Qyrion saved tests. Verified
 against `apps/qyrion/src/qyrion/cli/main.py`, `client/api.py`, `mcp/server.py`
 and `apps/qyrion/dev-docs/command-catalog.md` (2026-10-09). Check installed
 help after the capabilities handshake; a source change is not proof that an
 older release or the deployed backend supports it. Use the shared credential
 wrapper, or `private-execution.md` for credential-bearing input/history.
+
+## Open a run report in Qyrus
+
+When asked for the report URL or deep link for a Qyrion run, reply with a
+clickable **View report in Qyrus** link using the full `run_id` and the Qyrus
+application origin for that run's tenant (the effective `QYRION_APP_URL`).
+Add `https://` if the tenant is configured as a bare hostname and remove the
+trailing slash. For example:
+
+```text
+https://stg.qyrus.com/device-farm/ai-session-df/runs/1234567890abcdef1234567890abcdef
+```
+
+This is the authenticated run detail URL used by the Qyrus Reports menu's
+**Copy deep link** action and Assure Box
+(`apps/qyrus-ai-df-session/USAGE.md`, `docs/plans/assure-box-run-links.md`).
+The reader signs in to that tenant and selects the team that owns the run.
+The Qyrus app origin is distinct from the tested website and the CLI gateway.
+
+Reuse the run ID and tenant from the current work when known. For an existing
+run identified by name, look up the exact match in the configured tenant and
+team with `sessions list --json` using the private wrapper. If several runs
+fit, ask which one. Ask for the missing run ID or tenant only when it cannot
+be resolved from context or scoped lookup.
+
+Return the link directly when asked. The live view and stream API fields
+serve the running session. Presigned artifact URLs remain private. Email,
+downloads and the local viewer are separate operations.
 
 ## Name new sessions
 
@@ -64,7 +92,8 @@ do not substitute IDs between them or invent Qyrion module flags.
 
 Saved-test reruns support web and mobile. Web uses the saved/previous-run URL;
 `--start-url` explicitly overrides it or supplies a missing URL. Omit mobile
-device/app flags for web. Mobile requires `--device-ref` or
+device/app flags for web; `--device-ref desktop:<id>` runs it in a browser on that computer
+(`local-browser-runs.md`). Mobile requires `--device-ref` or
 `--project-device-id`, with `--app` when needed. Select actual returned IDs.
 Both rerun commands use **`--run-name`**, not `--session-name`. A rerun name
 labels the new run and does not rename the saved test. Optional `--dataset`

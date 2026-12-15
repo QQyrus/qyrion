@@ -5,18 +5,20 @@ description: Use Qyrus Aegis MCP to discover teams, find/reuse/update existing t
 
 # Qyrus Aegis MCP
 
-<!-- Distilled from: scripts/qyrus_mcp.py, scripts/qyrus_catalogue.py, docs/plans/qyrus-mcp-progressive-tools.md, shared/test-preservation.md, shared/execution-routing.md, shared/local-state.md, user-supplied AGENTS (2).md (Qyrus Aegis contract, 2026-09-29); live qyrus_guide_get remains authoritative. -->
+<!-- Distilled from: scripts/qyrus_mcp.py, scripts/qyrus_catalogue.py, docs/plans/qyrus-mcp-progressive-tools.md, shared/test-preservation.md, shared/web-element-check-export.md, shared/execution-routing.md, shared/local-state.md, user-supplied AGENTS (2).md (Qyrus Aegis contract, 2026-09-29); live qyrus_guide_get remains authoritative. -->
 
-Aegis exposes Qyrus web automation, API testing, and test orchestration.
+Aegis exposes Qyrus web automation, Mobility (mobile automation), Desktop
+Testing, API testing, test orchestration, and TDM (test data management).
 Host prefixes may precede the `qyrus_*` names. Do not guess tool names or
 schemas beyond the guide entry point; find them as described next.
 
-**Six tools, about 300 behind them.** The bridge lists the three core tools
+**Six tools, hundreds behind them.** The bridge lists the three core tools
 (`qyrus_guide_get`, `qyrus_account_capabilities_get`,
 `qyrus_teams_get_by_api_key`), called by name, plus `qyrus_tools`,
 `qyrus_tool_schema` and `qyrus_tool_call`. Any other Qyrus tool, including
-every `qyrus_web_*`, `qyrus_api_*`, `qyrus_orchestration_*` and `qyrus_tdm_*`
-name the guide or this plugin mentions, is reached in three steps:
+every `qyrus_web_*`, `qyrus_mobility_*`, `qyrus_desktop_*`, `qyrus_api_*`,
+`qyrus_orchestration_*` and `qyrus_tdm_*` name the guide or this plugin
+mentions, is reached in three steps:
 
 1. **Find it:** `qyrus_tools` with no arguments lists the services; `service`
    lists its capabilities; `service` plus `capability` lists the tools, each
@@ -38,10 +40,12 @@ First apply `references/execution-routing.md`; its "Qyrus product names"
 table says what a person's words mean. "Save it to (my) Web Testing" is a
 Web Testing script made with these tools in one of the person's teams,
 never a Qyrion project named "Web Testing". When "projects", "tests" or
-"suites" could be Web Testing or API Testing and nothing says which, ask
-which product. A new web/mobile objective
-uses Qyrion; do not substitute a search across MCP projects or an existing
-script rerun. Explicit reuse or direct asset authoring uses this skill.
+"suites" could be Web Testing, Mobility, Desktop Testing or API Testing and
+nothing says which, ask which product. A new web/mobile objective
+uses Qyrion (never a Mobility or Web MCP project search or saved-script
+rerun); explicit reuse, editing, or execution of a saved script, suite, or
+test set (including Mobility `qyrus_mobility_*` and Desktop
+`qyrus_desktop_*`) or direct asset authoring uses this skill.
 If new coverage versus reuse is truly unclear, ask one plain-language
 question; users do not need a Qyrion/MCP/browser tool menu. Reading a ticket's
 URL and login details does not require the user to open the host's browser.
@@ -80,6 +84,7 @@ For run-to-script conversion, first read `references/test-preservation.md`.
 Use one resolved project/module for the work item, separate tests per scenario,
 and account for every recorded step. Retrieve/read back all pages; a short
 summary or create acknowledgement does not prove the full script was saved.
+Web element checks and expected results: `references/web-element-check-export.md`.
 
 For an update, resolve scope and inspect the existing asset first. For a new
 asset, resolve the save destination without replacing a requested fresh run.

@@ -60,6 +60,12 @@ IDs must be resolved through Aegis, not substituted from these CLI lists.
   saved test ID + saved step position`, with destination IDs and totals.
   Every source step needs a disposition: mapped, consolidated with an explicit
   reason, non-replay observation/retry with reason, or blocked/unmapped.
+- A web element check (`df_verify_element`), a value captured from an element
+  and an action's expected result each carry an `export` verdict in
+  `sessions steps --locators --json`. `mapped` is a mapped disposition;
+  `blocked` is a blocked disposition with the verdict's reason (a protected or
+  one-time value, a row count, a visual check). The actions and fields are in
+  `web-element-check-export.md`.
 - Preserve all meaningful actions, navigation, data entry, readiness waits,
   assertions and outcomes in order. Do not compress a 120-step journey into
   12–18 headline steps. Raw observations/retries need not become artificial

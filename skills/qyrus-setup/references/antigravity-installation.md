@@ -10,7 +10,7 @@ rather than creating a competing configuration.
 ## Install the complete package
 
 The package's root `plugin.json` identifies `qyrusai-assure`; Antigravity loads
-the existing nine `skills/*/SKILL.md` folders. Do not install the Claude
+the existing ten `skills/*/SKILL.md` folders. Do not install the Claude
 marketplace manifest as an Antigravity marketplace or copy only the skills:
 their setup also needs this package's scripts and shared references.
 
@@ -74,7 +74,7 @@ grant tool approvals or change Antigravity permission policies.
 
 Refresh MCP through the host's manager (`/mcp` in the CLI), then verify tool
 discovery, `qyrus_guide_get`, and `qyrus_teams_get_by_api_key` with `{}`. Verify
-Qyrion and SDK readiness using the main setup runbook. Report nine discovered
+Qyrion and SDK readiness using the main setup runbook. Report ten discovered
 skills, the Qyrus connection, and any pending host restart separately. After
 a plugin update or path move, rerun setup from the current installed package.
 CLI/IDE recognition must be checked in the actual host; offline configuration

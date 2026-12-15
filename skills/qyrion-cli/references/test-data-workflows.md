@@ -22,9 +22,8 @@ Create or update variables through `projects variables`. Names use uppercase
 letters, digits and underscores; no `@` prefix is stored. Values are supplied
 by `--value-file <path>` or `--value-file -` (stdin), or the hidden prompt.
 New project variables default to `secret`; updates keep their current kind
-unless `--kind text|secret` is supplied. Changing an existing Secret to Text
-asks for interactive confirmation; automation must pass
-`--confirm-secret-to-text`. Updates require the current `--revision`. Use
+unless `--kind text|secret` is supplied. Saved Secrets can only be replaced as
+Secret. Updates require the current `--revision`. Use
 authorized values only.
 
 ```bash
@@ -66,6 +65,40 @@ as literal is still protected and still asks to be hidden. Never add
 missing variable, and never put a secret value on the command line in its
 place — use `projects variables create --value-file` as above.
 
+## Your vault (personal test data)
+
+Use `--vault` instead of `--project` when the data is the person's own and not
+a project's: one test account's password kept once, used from any project's
+tests. Check the `vault` capability first. Variables are still written
+`@NAME` in the objective, and the plugin still never resolves them.
+
+```bash
+qyrion vault list --json
+printf '%s' "$VALUE" | qyrion vault set LOGIN_PASSWORD --value-file - --json
+qyrion vault set LOGIN_USER --kind text --value-file ./user.txt --json
+qyrion vault delete LOGIN_PASSWORD --yes --json
+qyrion run --vault --message-file ./objective.md --platform web --start-url https://test.example.com --mode ci --jsonl
+```
+
+- `--vault` and `--project` never combine: the CLI refuses it before any call
+  (`--vault takes no --project.`, exit 2). `sessions create --vault` works the
+  same; follow-up messages and re-runs resolve from the caller's vault.
+- `vault set` defaults to `secret`; `--kind text` shows the value in `vault
+  list`. Setting a name that exists replaces its value. A secret cannot become
+  text: delete it and add it again. The value arrives only through
+  `--value-file <path|->` (one trailing newline dropped) or a hidden prompt;
+  there is no `--value` argument, and `--json` or a non-terminal stdin without
+  `--value-file` is a usage error. Never put a value in chat or a command line.
+- `vault list` never returns a secret's value. A vault holds at most 200
+  variables.
+- The vault needs a Qyrus key that belongs to a person (a shared or service
+  key gets `auth_failed`, exit 3).
+- A name that is not in the caller's vault fails the start with
+  `unresolved_references` (exit 2, names only). Tell the person to save it with
+  `qyrion vault set NAME` (hidden prompt; the agent does not know the value),
+  then start again. A teammate re-running a vault run needs their own
+  variables of the same names.
+
 ## Manage and rerun test data
 
 Use `tests datasets list|get|create|update|delete|prepare|template|export`
@@ -74,8 +107,7 @@ string values and optional `--types-file <path|->`, a name-to-`text`/`secret`
 JSON object. Values and types cannot both read from stdin. New dataset keys
 default to `secret` when their kind is omitted; existing keys preserve their
 kind unless the type map explicitly changes it. A type-only update is
-supported. Changing an existing Secret to Text asks interactively or requires
-`--confirm-secret-to-text` in automation. Obtain `template` to get Default's
+supported for Text-to-Secret. Obtain `template` to get Default's
 names with empty values; fill the values explicitly instead of copying secrets
 from Default.
 `template --typed` returns `{ "values": ..., "variable_kinds": ... }`.
@@ -129,7 +161,7 @@ Secret values are masked in ordinary dataset reads; Text values remain visible.
 Templates and type-confirmation checks request metadata only. `export --typed`
 keeps the default values-only format unless explicitly selected and writes
 `{ "values": ..., "variable_kinds": ... }` to the requested file.
-Only an explicit user request to export saved values permits
+Only an explicit user request to export saved Text values permits
 `tests datasets export <dataset-id> --test <test-id> --output <new-local-file>`.
 Do not read/export values merely to choose data or run a test. Never put an
 export in chat, source control or evidence. Deletion needs explicit confirmation
@@ -163,8 +195,8 @@ Replacement objects contain exactly `name`, `previous_id`, `variable_id`.
 Saved-test preference flags are `save_test_data_default` and
 `save_test_data_replacements`; neither is supported on historical-run replay.
 Management edits require revisions; deletion requires `confirmed: true`.
-Create/update schemas accept `kind` or `variable_kinds`; Secret-to-Text changes
-require the top-level `confirm_secret_to_text: true` field.
+Create/update schemas accept `kind` or `variable_kinds`. Saved Secrets stay
+replacement-only.
 After submission retain the new run ID, inspect terminal results and steps,
 and stop task-owned sessions. A successful submission is not a passing test.
 Apply the advisory replay rules in `event-contract.md`: retain separate passed,
@@ -186,3 +218,21 @@ on the user's behalf, invent a receipt, or treat project/dataset Text as permiss
 to send its value literally to the model. The shared client supports typed
 reviewed-input transport for callers that actually collected the explicit choice;
 its decision API uses the CLI gateway alias. This is not a new terminal reveal UI.
+# Saved-test links to project test accounts
+
+Check `qyrion capabilities --json` for `saved_test_account_links` before
+using these commands. A same-team Copy creates and links destination accounts.
+After a file import, use this sequence when the rerun reports
+`missing_test_accounts` or when setting up the test in advance.
+
+1. Run `qyrion tests accounts list TEST_ID` to get the destination project,
+   requirement keys, required capabilities, and current revision.
+2. Run `qyrion projects accounts list --project PROJECT_ID` to find a
+   compatible account. If needed, use `qyrion projects accounts create --help`
+   and create a reusable account in the destination project with protected input.
+3. Run `qyrion tests accounts bind TEST_ID --requirement account-1 --account-id ACCOUNT_ID --revision REVISION`.
+   Use the returned revision for another binding. To remove a link, use
+   `--unlink` in place of `--account-id`.
+4. When the response reports `ready: true`, rerun the saved test. Future
+   reruns use the saved links. Another test in the same project can link the
+   same project account by ID.

@@ -1,6 +1,33 @@
-## 0.4.3-beta - 2026-11-24
+## Unreleased — 2026-12-09 (Mobility and Desktop first-class in MCP progressive wrapper)
 
-- Forward supported launch-agent attribution from the assistant integrations on starts and reruns.
+- `scripts/qyrus_catalogue.py` and `scripts/qyrus_mcp.py`: add `mobility` (`qyrus_mobility_*`) and `desktop`
+  (`qyrus_desktop_*`) as first-class services alongside `web`, `api`, `orchestration`, and `tdm`, with curated
+  product/capability descriptions and prefix overrides (`test set`, `step`, `variable`); classify
+  `qyrus_mobility_devices_availability` as `read`; derive any unknown future `qyrus_<product>_<capability>_<action>`
+  into its own `<product>` group instead of `misc`, keeping `misc / other` only for non-conforming names.
+- `shared/execution-routing.md` (and every embedded skill copy) and `skills/qyrus-mcp/SKILL.md`: document Mobility
+  (`qyrus_mobility_*`) and Desktop Testing (`qyrus_desktop_*`) in the product table and clarify that running a mobile
+  objective on a device uses Qyrion mobile sessions while saved-script/suite/test-set execution uses Mobility MCP.
+
+## Unreleased — 2026-12-08 (element checks saved to Web Testing)
+
+- New shared reference `shared/web-element-check-export.md` (embedded in every skill): the mapping from Qyrion web
+  element checks, element captures and action expected results to Qyrus Web Testing actions, with the blocked reasons.
+  `shared/test-preservation.md` names the `export` verdict as the disposition. The `qyrus-web-testing` and `qyrus-mcp`
+  skills point to it. Needs the Qyrion CLI that adds `check`, `capture` and `expectation` blocks to
+  `sessions steps --locators --json`.
+
+## Unreleased — 2026-11-27 (final report option)
+
+- Document `qyrion sessions create|send --final-report` (a web session returns the agent's last message as the result of
+  a completed objective) in `shared/cli-contract-reports-and-names.md` and regenerate the embedded skill copies. Needs
+  the matching Qyrion, Runbridge and runner build; check command help before passing it to an older CLI.
+
+## Unreleased — 2026-11-25 (CLI contract split in two)
+
+- `shared/cli-contract.md` passed the 24,000 characters an Assure Box thread reads in one skill read once the
+  literal `@NAME`, report email and run attribution sections joined the Sauce, vault and wait sections. Those three
+  moved to `shared/cli-contract-reports-and-names.md`; `cli-contract.md` points to it.
 
 ## Claude community directory submission
 
@@ -26,6 +53,62 @@
 - Route report-resend requests to email-report/email-status instead of rerunning. Update canonical CLI/session guidance and generated skill copies. Requires matching deployed gateway aliases.
 
 # Changelog
+
+## Unreleased — 2026-11-30 (local browser web runs)
+
+- Add `shared/local-browser-runs.md` (when to run a web objective in a browser on the person's own computer, how, and
+  the refusal codes) and point `cli-contract.md`, `execution-routing.md`, `session-workflows.md` and the
+  `qyrion-cli` and `qyrus-web-testing` skills to it; regenerate the embedded skill copies. `execution-routing.md` now
+  says "host-browser" for the Playwright/CUA row, so "local browser" means the Qyrion feature only. Needs Qyrion
+  0.4.4-beta, whose `capabilities` lists `local_browser_web_runs`.
+
+## Unreleased — 2026-11-23 (Assure Box vault)
+
+- `shared/cli-contract.md` and `shared/test-data-workflows.md` (and every embedded copy): `qyrion vault list|set|delete`
+  and `--vault` on `run` / `sessions create` (feature flag `vault`), a personal store of test data used instead of a
+  project; values only by `--value-file` or the hidden prompt; `unresolved_references` and how to answer it.
+
+## Unreleased — 2026-11-18 (run report deep links)
+
+- The packaged `qyrion-cli` skill uses the same authenticated run detail link
+  as Qyrus Reports and Assure Box when asked for a report URL. The workflow
+  uses the run's full ID and its Qyrus app tenant. Added host cases C7–C8.
+
+## Unreleased — 2026-11-14 (API key tutorial narration)
+
+- The Qyrus API key tutorial video is narrated (Kokoro `af_heart`, made locally) and has English captions
+  (`assets/create-x-api-key.vtt`, a `<track kind="captions">` on the page). The page caption no longer says
+  "No audio". Script and regeneration: `assets/narration/`, documented in `docs/landing-page.md`. Key values stay
+  hidden and are never spoken.
+
+## Unreleased — 2026-11-13 (virtual devices)
+
+- `qyrion-cli` and `qyrus-device-testing` (and every embedded `cli-contract.md`): `devices list --kind`, Kind and Runs
+  on columns, `.app.zip` simulator uploads. `qyrus-device-testing` gains `references/virtual-devices.md` (when to pick
+  a virtual device, how to build and zip an iOS simulator app).
+
+## Unreleased — 2026-11-11 (Sauce plan limits)
+
+- `qyrion-sauce-runs`: real devices and desktop browsers count against separate Sauce plan limits; start what fits,
+  queue the rest and say so; a refusal buys nothing. New refusal rows `sauce_plan_limit_reached` and
+  `sauce_start_refused`; `tests/trigger-evals.md` S6 and S7.
+
+## Unreleased — 2026-11-11 (Sauce start URL and re-runs)
+
+- `qyrion-sauce-runs`: the start URL comes from the person or their ticket, otherwise ask; a re-run reuses the earlier
+  target and start URL and starts at once.
+
+## Unreleased — 2026-11-11 (Sauce Labs runs skill)
+
+- `qyrion-sauce-runs` `references/sauce-refusals.md`: new row `sauce_session_not_prepared` (Runbridge's 424 when it
+  could not get a Sauce session ready and released it): start once more, then fall back to an ordinary session.
+
+- New skill `qyrion-sauce-runs`: start web and mobile-browser sessions on the person's own Sauce Labs connection
+  with `--sauce` and no `connection_id` (runbridge now fills in the caller's own connection), device name patterns,
+  one Sauce session at a time, native app runs not available to testers yet, and each `sauce_*` refusal with its
+  next step. Assure Box threads with Qyrion get it (`THREAD_SKILLS`). README skills table, landing page cards,
+  Antigravity count (ten skills) and `tests/trigger-evals.md` (S1–S5) updated. Owner decision 2026-11-11: a skill
+  only, no Assure Box UI or tester prompt change.
 
 ## Unreleased — 2026-11-05 (unknown @NAME becomes a choice)
 
@@ -350,3 +433,5 @@
   three required credentials; current Qyrion implementation supports web and
   API-key headers. This describes the client, not acceptance by every gateway
   route. The previously claimed repo marketplace is absent.
+
+- 2026-12-07: Document replacement-only saved Secrets and Text-only dataset exports.

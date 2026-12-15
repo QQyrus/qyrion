@@ -53,3 +53,13 @@ def test_legacy_dataset_guidance_keeps_json_transport_separate():
     assert "legacy arbitrary-JSON execution variables" in guidance
     assert "separate from the reference-based `--test-dataset`" in guidance
     assert "compatibility alias for `--test-dataset`" not in guidance
+
+
+def test_vault_guidance_keeps_values_out_of_arguments_and_names_the_next_step():
+    """The vault workflow never asks for a value on a command line and explains the unresolved-name answer."""
+    guidance = (ROOT / "shared" / "test-data-workflows.md").read_text(encoding="utf-8")
+    contract = (ROOT / "shared" / "cli-contract.md").read_text(encoding="utf-8")
+    assert "`--vault` instead of `--project`" in guidance
+    assert "there is no `--value` argument" in guidance
+    assert "unresolved_references" in guidance and "qyrion vault set NAME" in guidance
+    assert "| `vault` |" in contract

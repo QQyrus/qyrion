@@ -4,7 +4,7 @@
 # ///
 """Bridge the hosted Qyrus MCP to stdio using a private shared dotenv file.
 
-The hosted server lists 310 tools. By default (`QYRUS_MCP_TOOLS=progressive`)
+The hosted server lists ~458 tools. By default (`QYRUS_MCP_TOOLS=progressive`)
 the bridge offers a host six: the three core tools (`qyrus_guide_get`,
 `qyrus_account_capabilities_get`, `qyrus_teams_get_by_api_key`) as direct
 proxied tools, plus `qyrus_tools`, `qyrus_tool_schema` and `qyrus_tool_call`
@@ -41,7 +41,8 @@ DISCLOSURE_TOOLS = ("qyrus_tools", "qyrus_tool_schema", "qyrus_tool_call")
 UNREACHABLE = "Qyrus MCP could not be reached. Check the private env file and endpoint, then restart MCP."
 
 PROGRESSIVE_INSTRUCTIONS = (
-    "Qyrus has about 300 tools; only a few are listed here. To use another one: "
+    "Qyrus has hundreds of tools across Web, Mobility, Desktop, API, Orchestration and TDM; "
+    "only a few are listed here. To use another one: "
     "find it with qyrus_tools (browse by service and capability, or search with query), "
     "read its arguments with qyrus_tool_schema, then call it with qyrus_tool_call. "
     "Tools listed directly (qyrus_guide_get and any the person pinned) are called by name. "
@@ -49,7 +50,7 @@ PROGRESSIVE_INSTRUCTIONS = (
 )
 
 TOOLS_DESCRIPTION = (
-    "Find a Qyrus tool among the ones not listed directly. With no arguments: the four services and "
+    "Find a Qyrus tool among the ones not listed directly. With no arguments: the services and "
     "their tool counts. With service: its capabilities. With service and capability: its tools, one "
     "line each (name, short description, read/write/delete); five tools or fewer come with their "
     "schemas. With query (words such as \"pause schedule\" or \"latest web run report\"): the best "
@@ -148,7 +149,10 @@ async def fetch_catalogue_tools(env: dict[str, str]) -> list[CatalogueTool]:
             listed = await client.list_tools()
     except Exception:
         raise ToolError(UNREACHABLE) from None
-    return [CatalogueTool(t.name, t.description or "", t.inputSchema or {}) for t in listed]
+    return [
+        CatalogueTool(t.name, t.description or "", getattr(t, "input_schema", None) or getattr(t, "inputSchema", None) or {})
+        for t in listed
+    ]
 
 
 def register_disclosure_tools(proxy, env: dict[str, str], *, launch_agent: str | None = None) -> CatalogueCache:

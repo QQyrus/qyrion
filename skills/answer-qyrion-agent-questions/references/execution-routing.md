@@ -10,11 +10,12 @@ which Qyrus tool implements it.
 | User intent | Route |
 |---|---|
 | Test, explore, or reproduce behavior on a website from an objective/ticket | Qyrion web session: `--platform web --start-url <target-url>` |
+| The same, for `localhost`, or a VPN host the person asks to run on their computer or a cloud run cannot reach | Qyrion web session in a browser on their computer: add `--device-ref desktop:<agent id>` (`local-browser-runs.md`) |
 | Test, explore, or reproduce behavior on a mobile app | Qyrion mobile session with the selected device/build |
 | Create new web/mobile coverage, run and save a test, or explicitly use an agent | New Qyrion objective, inspect evidence, then save within the requested scope |
 | Find, reuse, update, or rerun an existing test/suite; a supplied test ID | Discover/read the matching saved asset through Qyrion or MCP, then the requested operation |
 | Create API tests or explicitly author Qyrus automation steps without exploration | MCP or SDK as appropriate, using the live guide and schemas |
-| Explicit Playwright/CUA/local-browser request | Honor that choice and host policies; do not substitute Qyrion |
+| Explicit Playwright/CUA/host-browser request | Honor that choice and host policies; do not substitute Qyrion |
 | Generate test ideas only, review read-only, or write unit tests | No cloud execution or saved-test mutation unless requested |
 
 ## Qyrus product names
@@ -24,17 +25,24 @@ People name Qyrus products, not tools; they never have to say "MCP".
 | The person says | It means | Served by |
 |---|---|---|
 | Web Testing (web automation, "my web tests") | Web Testing projects, modules, scripts and suites in a Qyrus team | Aegis MCP `qyrus_web_*` (`qyrus-mcp`) |
+| Mobility (mobile automation, "my mobile tests") | Mobility projects, suites, scripts, test sets, device pools and saved-script/test-set runs in a Qyrus team | Aegis MCP `qyrus_mobility_*` (`qyrus-mcp`) |
+| Desktop Testing (desktop automation, "my desktop tests") | Desktop Testing projects, modules, scripts, suites, sprints and saved-script/suite runs in a Qyrus team | Aegis MCP `qyrus_desktop_*` (`qyrus-mcp`) |
 | API Testing | API projects, suites and scripts | Aegis MCP `qyrus_api_*` |
 | Orchestration | Workflows across tests | Aegis MCP `qyrus_orchestration_*` |
 | TDM (test data) | Test data sources | Aegis MCP `qyrus_tdm_*` |
-| Mobility, or running/exploring a website | A real-device or browser session | Qyrion sessions |
+| Running or exploring a website, mobile app, or desktop app from an objective | A fresh AI session on a browser, real/virtual device, or computer | Qyrion sessions |
 | A saved Qyrion test | A reusable Qyrion test in a Qyrion project | `qyrion sessions save-test` |
 
 "Save it to (my) Web Testing" means a Web Testing script in one of the
 person's teams, made through the MCP (`test-preservation.md`), never a
-Qyrion project named "Web Testing". When "projects", "tests" or "suites"
-could be Web Testing or API Testing and nothing says which, ask which
-product. A product the request names needs no question.
+Qyrion project named "Web Testing". The same routing split applies to
+Mobility (and Desktop Testing): testing, exploring, or reproducing a mobile
+objective on a device uses a Qyrion mobile session (`qyrus-device-testing`),
+never a Mobility MCP search or script rerun; finding, editing, or executing
+an existing saved Mobility script, suite, or test set uses Aegis MCP
+(`qyrus_mobility_*`). When "projects", "tests" or "suites" could be Web
+Testing, Mobility, Desktop Testing or API Testing and nothing says which,
+ask which product. A product the request names needs no question.
 
 Teams come from the MCP tool `qyrus_teams_get_by_api_key`
 (`credentials.md`, "Team discovery through MCP"). A team the request, the

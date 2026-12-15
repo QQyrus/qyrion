@@ -1,6 +1,6 @@
 ---
 name: qyrus-device-testing
-description: Run or create mobile app tests on real cloud devices from a build, ticket, story, bug, or objective through Qyrion Mobile Agent sessions. Use for Android/iOS smoke, E2E validation, new reusable mobile coverage, or test-this-app requests even without a Qyrion mention. Use qyrus-web-testing for websites, qyrus-change-impact for a specific diff, and qyrion-cli for command help.
+description: Run or create mobile app tests on real or virtual (emulator, simulator) cloud devices from a build, ticket, story, bug, or objective through Qyrion Mobile Agent sessions. Use for Android/iOS smoke, E2E validation, new reusable mobile coverage, or test-this-app requests even without a Qyrion mention. Use qyrus-web-testing for websites, qyrus-change-impact for a specific diff, and qyrion-cli for command help.
 ---
 
 <!-- Distilled from: shared/session-workflows.md, shared/private-execution.md, shared/test-preservation.md, shared/execution-routing.md, shared/cli-contract.md, shared/event-contract.md, shared/safety-policy.md, shared/parallel-orchestration.md, apps/qyrion/src/qyrion/cli/main.py. -->
@@ -40,7 +40,7 @@ resolved project/module, all step pages, full coverage mapping and read-back.
    `references/private-execution.md`.
 3. Read optional `qyrion.yml` for project, device and journey hints; use
    `references/qyrion-yml.md`. Account labels are not resolved credentials.
-4. Use the user's `.apk`/`.aab`/`.ipa`, an explicitly selected uploaded app,
+4. Use the user's `.apk`/`.aab`/`.ipa`/`.app.zip`, an explicitly selected uploaded app,
    or a verified relevant build output. Ask only if no suitable build is
    known; never guess a binary or silently switch environments.
 5. Apply the safety policy for target environment, authorized test logins,
@@ -77,6 +77,10 @@ Capture its app ID. `--skip-if-uploaded` deduplicates identical content; on
 older CLI support, verify the intended build from `apps list` rather than
 claiming a name/version match proves identical content. Select the requested
 or suitable available device with `qyrion devices list --platform <p> --json`.
+Prefer real devices unless the person asks for an emulator or simulator, or
+only a simulator build exists; the app must fit the device kind. For virtual
+devices and how to build and zip an iOS simulator app, read
+`references/virtual-devices.md`.
 
 For one objective:
 

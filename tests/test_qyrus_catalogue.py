@@ -152,11 +152,91 @@ def test_read_write_delete_totals_over_the_recording(catalogue):
 
 def test_a_name_outside_the_shape_goes_under_misc_other_and_is_still_found():
     catalogue = Catalogue([CatalogueTool("qyrus_web_script_get", "Get a script.", {}),
-                           CatalogueTool("qyrus_brand_new_thing", "Does a new thing.", {})])
-    assert catalogue.misc_names() == ["qyrus_brand_new_thing"]
+                           CatalogueTool("qyrus_reports", "Does a legacy report.", {})])
+    assert catalogue.misc_names() == ["qyrus_reports"]
     assert "- misc (1):" in catalogue.overview()
-    assert "qyrus_brand_new_thing [write]" in catalogue.browse_capability("misc", "other")
-    assert names_of(catalogue.search("new thing")) == ["qyrus_brand_new_thing"]
+    assert "qyrus_reports [write]" in catalogue.browse_capability("misc", "other")
+    assert names_of(catalogue.search("legacy report")) == ["qyrus_reports"]
+
+
+MOBILITY_TOOLS = [
+    CatalogueTool("qyrus_mobility_projects_list", "Lists Mobility projects of a team.", {}),
+    CatalogueTool("qyrus_mobility_project_get", "Returns one Mobility project.", {}),
+    CatalogueTool("qyrus_mobility_suites_list", "Lists Mobility suites.", {}),
+    CatalogueTool("qyrus_mobility_suite_create", "Creates a Mobility suite.", {}),
+    CatalogueTool("qyrus_mobility_scripts_list", "Lists Mobility scripts.", {}),
+    CatalogueTool("qyrus_mobility_script_execute", "Runs one saved Mobility script.", {}),
+    CatalogueTool("qyrus_mobility_script_steps_get", "Lists steps of a Mobility script.", {}),
+    CatalogueTool("qyrus_mobility_script_steps_append", "Appends steps to a Mobility script.", {}),
+    CatalogueTool("qyrus_mobility_step_update", "Updates one step of a Mobility script.", {}),
+    CatalogueTool("qyrus_mobility_test_sets_list", "Lists Mobility test sets.", {}),
+    CatalogueTool("qyrus_mobility_test_set_execute", "Runs a saved Mobility test set.", {}),
+    CatalogueTool("qyrus_mobility_devices_list", "Lists Mobility devices.", {}),
+    CatalogueTool("qyrus_mobility_devices_availability", "Shows whether Mobility devices are free.", {}),
+    CatalogueTool("qyrus_mobility_device_pools_list", "Lists Mobility device pools.", {}),
+    CatalogueTool("qyrus_mobility_global_variables_list", "Lists Mobility global variables.", {}),
+    CatalogueTool("qyrus_mobility_global_variable_create", "Creates a Mobility global variable.", {}),
+    CatalogueTool("qyrus_mobility_runs_list", "Lists Mobility runs.", {}),
+    CatalogueTool("qyrus_mobility_run_status_get", "Gets Mobility run status.", {}),
+    CatalogueTool("qyrus_mobility_apps_list", "Lists uploaded Mobility apps.", {}),
+]
+
+DESKTOP_TOOLS = [
+    CatalogueTool("qyrus_desktop_projects_list", "Lists Desktop projects of a team.", {}),
+    CatalogueTool("qyrus_desktop_project_get", "Returns one Desktop project.", {}),
+    CatalogueTool("qyrus_desktop_scripts_list", "Lists Desktop scripts.", {}),
+    CatalogueTool("qyrus_desktop_script_execute", "Starts a Desktop script run.", {}),
+    CatalogueTool("qyrus_desktop_suites_list", "Lists Desktop suites.", {}),
+    CatalogueTool("qyrus_desktop_suite_execute", "Starts a Desktop suite run.", {}),
+    CatalogueTool("qyrus_desktop_run_status_get", "Returns status of a Desktop run.", {}),
+    CatalogueTool("qyrus_desktop_run_await", "Waits for a Desktop run to finish.", {}),
+    CatalogueTool("qyrus_desktop_devices_list", "Lists registered Desktop automation devices.", {}),
+]
+
+
+def test_mobility_and_desktop_tools_are_first_class_services_and_none_land_in_misc(recorded):
+    full = Catalogue([*recorded, *MOBILITY_TOOLS, *DESKTOP_TOOLS])
+
+    assert full.misc_names() == []
+    overview = full.overview()
+    assert "- mobility (19):" in overview and "- desktop (9):" in overview
+
+    mobility_view = full.browse_service("mobility")
+    assert "- test set (2):" in mobility_view
+    assert "- step (3):" in mobility_view
+    assert "- variable (2):" in mobility_view
+    assert "- device (3):" in mobility_view
+    assert "Starting runs: see also script, test set" in mobility_view
+    assert "app" in mobility_view.splitlines()[-1]
+    assert classify_access("qyrus_mobility_devices_availability") == "read"
+    assert full.browse_capability("mobility", "test_sets").startswith("mobility / test set — 2 tools:")
+
+    desktop_view = full.browse_service("desktop")
+    assert "- script (2):" in desktop_view and "- suite (2):" in desktop_view
+    assert "Starting runs: see also script, suite" in desktop_view
+
+    assert names_of(full.search("mobility test sets", service="mobility"))[0] == "qyrus_mobility_test_sets_list"
+    assert names_of(full.search("desktop projects", service="desktop"))[0] in {
+        "qyrus_desktop_project_get", "qyrus_desktop_projects_list",
+    }
+
+
+def test_an_unknown_future_product_is_derived_from_its_name_and_grouped_not_dumped_in_misc():
+    future = Catalogue([
+        CatalogueTool("qyrus_web_script_get", "Returns one web script.", {}),
+        CatalogueTool("qyrus_security_scan_create", "Starts a security scan.", {}),
+        CatalogueTool("qyrus_security_scans_list", "Lists security scans.", {}),
+        CatalogueTool("qyrus_security_project_get", "Returns one security project.", {}),
+        CatalogueTool("qyrus_new_thing", "Short name with no capability part.", {}),
+    ])
+
+    assert split_name("qyrus_security_scan_create") == ("security", "scan")
+    assert future.misc_names() == ["qyrus_new_thing"]
+    assert "- security (3): Security tools: project, scan" in future.overview()
+    assert "- scan (2):" in future.browse_service("security")
+    assert names_of(future.search("security scan", service="security"))[0] in {
+        "qyrus_security_scan_create", "qyrus_security_scans_list",
+    }
 
 
 def test_overview_lists_the_four_services_with_counts_and_the_direct_tools(catalogue):

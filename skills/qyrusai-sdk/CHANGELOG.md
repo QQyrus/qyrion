@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — 2026-11-09
+
+- `references/sdk-usage.md`: `app_url` is the application under test and turns Nova
+  memory on (it was described as Qyrus tenant context); the example no longer
+  passes `QYRION_APP_URL`. Source: qyrusai-sdk `fastapi_update` 2c01817a
+  `nova/nova.py` `default_payload_fields`.
+
 ## CLI workflow guidance — 2026-10-09
 
 - Document session names and aliases, paginated project/test discovery,

@@ -1,0 +1,19 @@
+{
+  "video": "../create-x-api-key.mp4",
+  "captions": "../create-x-api-key.vtt",
+  "voice": "af_heart",
+  "speed": 1.0,
+  "note": "start is the second the step appears on screen; render.py moves a line later only if the one before it is still speaking. text is the caption; say (when present) is what Kokoro reads, spelled so 'Qyrus' sounds like 'Cyrus'. Never put a key value here.",
+  "lines": [
+    {"start": 0.4, "text": "Sign in to Qyrus, open the menu at the top right, and choose My Account.", "say": "Sign in to Cyrus, open the menu at the top right, and choose My Account."},
+    {"start": 4.4, "text": "On your profile, scroll to User Token and select Generate Token."},
+    {"start": 9.0, "text": "Give the token a name and a short description."},
+    {"start": 16.8, "text": "For the scope, choose MCP.", "say": "For the scope, choose M C P."},
+    {"start": 20.5, "text": "Now choose the permissions for each service. Grant the ones your tasks need."},
+    {"start": 27.5, "text": "Do the same on the Web Testing and Test Orchestration tabs."},
+    {"start": 36.0, "text": "Set an expiry date, up to ninety days from today."},
+    {"start": 42.5, "text": "Then select Generate Token."},
+    {"start": 47.5, "text": "Your Qyrus API key is shown only once. It is hidden in this video.", "say": "Your Cyrus A P I key is shown only once. It is hidden in this video."},
+    {"start": 52.5, "text": "Copy it now and save it in your private credentials file, then close the dialog."}
+  ]
+}

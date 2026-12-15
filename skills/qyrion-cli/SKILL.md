@@ -1,9 +1,9 @@
 ---
 name: qyrion-cli
-description: Starts, monitors, replies to, downloads artifacts from, and cancels Qyrus AI mobile and web sessions through the qyrion CLI. Use for explicit qyrion commands, direct session operations (start/stream/send/question/result/cancel), email-report/email-status for existing History reports without rerunning, artifact/screenshot download, app upload, device or test listing, and troubleshooting qyrion CLI errors or exit codes. Do not use for deciding what to test (use qyrus-device-testing) or for git-diff test impact analysis (use qyrus-change-impact).
+description: Starts, monitors, replies to, downloads artifacts from, and cancels Qyrus AI mobile and web sessions through the qyrion CLI. Use for explicit qyrion commands, direct session operations (start/stream/send/question/result/cancel), email-report/email-status for existing History reports without rerunning, report URLs and browser deep links for existing Qyrion runs, artifact/screenshot download, app upload, device or test listing, web runs in a browser on the person's own computer (`--device-ref desktop:<id>`, for localhost apps and VPN apps the person asks for), and troubleshooting qyrion CLI errors or exit codes. Do not use for deciding what to test (use qyrus-device-testing) or for git-diff test impact analysis (use qyrus-change-impact).
 ---
 
-<!-- Distilled from: shared/session-workflows.md, shared/private-execution.md, shared/test-preservation.md, shared/execution-routing.md, shared/local-state.md, shared/prerequisites.md, shared/cli-contract.md, shared/event-contract.md, shared/safety-policy.md, apps/qyrion/docs/getting-started.md. -->
+<!-- Distilled from: shared/session-workflows.md, shared/private-execution.md, shared/test-preservation.md, shared/execution-routing.md, shared/local-state.md, shared/prerequisites.md, shared/cli-contract.md, shared/event-contract.md, shared/safety-policy.md, shared/local-browser-runs.md, apps/qyrion/docs/getting-started.md. -->
 
 # Qyrion CLI operations
 
@@ -49,6 +49,10 @@ product names).
 
 ## Preflight (mandatory, in order)
 
+For a report URL or deep link request, follow **Open a run report in Qyrus**
+in `references/session-workflows.md`. Build the link directly when the full
+run ID and its tenant are already known. Use CLI preflight for any lookup.
+
 1. Resolve the CLI: `QYRION_CLI` env override → `qyrion` on `PATH`. If missing,
    own setup using `references/prerequisites.md`: announce and install from
    a verified source, then continue. No separate prerequisite prompt is needed.
@@ -84,6 +88,17 @@ and `--start-url <website-url>` without mobile device/app flags. See the
 browser commands in `references/cli-contract.md`. Use `qyrus-web-testing`
 for exploration and export to durable Aegis tests. Shared credentials are
 loaded with `references/credentials.md`; wrap every CLI invocation.
+
+A page only the person's computer can reach runs in a browser on that
+computer: `localhost` always, a VPN or company host when the person asks or a
+cloud run reports it unreachable. Add `--device-ref desktop:<agent id>`
+from `qyrion devices list --platform desktop --json`, gated on
+`features.local_browser_web_runs` (syntax support only), and never `--view`.
+A localhost start URL without it cannot load in a cloud browser; an
+environment with the loopback guard on refuses it
+(`loopback_needs_local_browser`, exit 2). When to choose
+it, the refusal codes and what each needs from the person are in
+`references/local-browser-runs.md`; never fall back to a cloud browser.
 
 ## Core operations
 

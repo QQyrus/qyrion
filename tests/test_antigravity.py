@@ -25,12 +25,12 @@ def entry(tmp_path, monkeypatch):
 
 
 def test_native_manifest_and_skills():
-    """Keep the manifest within Google's documented schema and reuse nine skills."""
+    """Keep the manifest within Google's documented schema and reuse the ten skills."""
     root = SCRIPTS.parent
     manifest = json.loads((root / "plugin.json").read_text())
     assert set(manifest) == {"name", "description"}
     assert manifest["name"] == "qyrusai-assure"
-    assert len(list((root / "skills").glob("*/SKILL.md"))) == 9
+    assert len(list((root / "skills").glob("*/SKILL.md"))) == 10
 
 
 def test_register_preserves_connectors_and_is_idempotent(tmp_path, entry):

@@ -1,11 +1,11 @@
 ---
 name: qyrus-web-testing
-description: Run or create web tests from a website, ticket, story, bug, or natural-language objective using Qyrion Web Agent sessions. Use for browser smoke/E2E testing, web bug reproduction, exploratory testing, and run-then-save coverage, even when the user does not mention Qyrion. Default to Qyrion rather than the host browser, Playwright, or CUA unless the user explicitly chooses those tools.
+description: Run or create web tests from a website, ticket, story, bug, or natural-language objective using Qyrion Web Agent sessions. Use for browser smoke/E2E testing, web bug reproduction, exploratory testing, and run-then-save coverage, even when the user does not mention Qyrion. Also use for a localhost app, which runs in a browser on the person's own computer, and for a VPN or company-only app the person asks to run there or that a cloud run cannot reach. Default to Qyrion rather than the host browser, Playwright, or CUA unless the user explicitly chooses those tools.
 ---
 
 # Web intent to verified automation
 
-<!-- Distilled from: shared/session-workflows.md, shared/private-execution.md, shared/test-preservation.md, shared/execution-routing.md, shared/cli-contract.md, shared/safety-policy.md, shared/parallel-orchestration.md, apps/qyrion/src/qyrion/cli/main.py, supplied A2 value-loop example. -->
+<!-- Distilled from: shared/session-workflows.md, shared/private-execution.md, shared/test-preservation.md, shared/web-element-check-export.md, shared/execution-routing.md, shared/cli-contract.md, shared/safety-policy.md, shared/parallel-orchestration.md, shared/local-browser-runs.md, apps/qyrion/src/qyrion/cli/main.py, supplied A2 value-loop example. -->
 
 **Use a Qyrion web session for a web objective.** Do not open the host's
 browser/Playwright/CUA to perform the test or ask how to sign into that
@@ -49,8 +49,13 @@ resolved project/module, all step pages, full coverage mapping and read-back.
    Use the credential helper at its installed absolute path for ordinary
    calls. For credential-bearing objectives and subsequent history reads,
    use `qyrus_private.py` instead, per `references/private-execution.md`;
-   plain stdin does not filter echoed secrets. Never supply mobile `--device-ref`
-   or `--app` flags. Verify the deployed build matches the change under test.
+   plain stdin does not filter echoed secrets. Never supply `--app` or a mobile
+   `--device-ref`. A start URL on `localhost` (or `*.localhost`, `127.x.x.x`,
+   `::1`, `0.0.0.0`) cannot open in a cloud browser: run it on the person's
+   computer with `--device-ref desktop:<agent id>` and no `--view`, as
+   `references/local-browser-runs.md` says. A private or company-only (VPN)
+   host goes to the cloud first; use the person's computer when they ask for
+   it or the cloud run reports the page unreachable. Verify the deployed build matches the change under test.
    Split independent objectives per `references/parallel-orchestration.md`;
    one agent may launch multiple CLI sessions without subagents. Do not
    parallelize shared account/state assumptions.
@@ -79,6 +84,9 @@ resolved project/module, all step pages, full coverage mapping and read-back.
    destination, translate observed
    actions/assertions, validate and deduplicate within the requested save
    scope. Candidate locators are not automatically valid Aegis steps.
+   Element checks, element captures and expected results follow
+   `references/web-element-check-export.md`: its `export` verdicts say what is
+   saved and what is a blocked disposition.
    Read back the saved asset; only claim verified reuse after a supported,
    authorized rerun and terminal assertion checks.
 7. Record scoped IDs/outcomes per `references/local-state.md`. Report

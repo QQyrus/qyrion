@@ -37,7 +37,7 @@ verify the new ID before disabling the old entry through the host tooling.
 
 For an existing `qyrion-agent-plugin@personal`, preserve it until a replacement
 is installed and verified. If the user requests migration to the bundled
-marketplace, validate the replacement and its nine skills plus `qyrus` MCP
+marketplace, validate the replacement and its ten skills plus `qyrus` MCP
 definition, then disable only the old Qyrion entry in its original scope so
 two copies do not load. Preserve unrelated personal entries, the shared
 credentials and working Qyrion installation. Do not remove the whole personal

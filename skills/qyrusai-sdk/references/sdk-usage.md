@@ -27,7 +27,7 @@ def main():
     client = SyncQyrusAI(api_key=os.environ["QYRUS_API_KEY"])
     result = client.nova.generate_scenarios.from_description(
         Path("requirements.txt").read_text(),
-        app_url=os.environ["QYRION_APP_URL"],
+        app_url=os.environ.get("APP_UNDER_TEST_URL"),  # the app under test; None = no memory
     )
     Path("scenarios.json").write_text(json.dumps(result.scenarios, indent=2))
 
@@ -48,8 +48,10 @@ Never print or parse that key in agent-visible commands.
 
 Nova's `generate_scenarios.from_description(user_description, *, app_url,
 module_id, module_name, project_name)` accepts optional context values;
-resolve real identifiers before supplying them. `app_url` is Qyrus tenant
-context, not the website under test. The compatibility alias
+resolve real identifiers before supplying them. `app_url` is the URL of the
+application under test, not the Qyrus tenant: passing it turns Nova memory on
+(`use_memory` follows `app_url` in the SDK's `fastapi_update` branch), so leave
+it out to generate without memory. The compatibility alias
 `nova.from_description.create(...)` exists. The result exposes `.scenarios`;
 an empty result is not successful test coverage. Async methods need `await`.
 

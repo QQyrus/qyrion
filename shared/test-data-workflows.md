@@ -66,6 +66,40 @@ as literal is still protected and still asks to be hidden. Never add
 missing variable, and never put a secret value on the command line in its
 place — use `projects variables create --value-file` as above.
 
+## Your vault (personal test data)
+
+Use `--vault` instead of `--project` when the data is the person's own and not
+a project's: one test account's password kept once, used from any project's
+tests. Check the `vault` capability first. Variables are still written
+`@NAME` in the objective, and the plugin still never resolves them.
+
+```bash
+qyrion vault list --json
+printf '%s' "$VALUE" | qyrion vault set LOGIN_PASSWORD --value-file - --json
+qyrion vault set LOGIN_USER --kind text --value-file ./user.txt --json
+qyrion vault delete LOGIN_PASSWORD --yes --json
+qyrion run --vault --message-file ./objective.md --platform web --start-url https://test.example.com --mode ci --jsonl
+```
+
+- `--vault` and `--project` never combine: the CLI refuses it before any call
+  (`--vault takes no --project.`, exit 2). `sessions create --vault` works the
+  same; follow-up messages and re-runs resolve from the caller's vault.
+- `vault set` defaults to `secret`; `--kind text` shows the value in `vault
+  list`. Setting a name that exists replaces its value. A secret cannot become
+  text: delete it and add it again. The value arrives only through
+  `--value-file <path|->` (one trailing newline dropped) or a hidden prompt;
+  there is no `--value` argument, and `--json` or a non-terminal stdin without
+  `--value-file` is a usage error. Never put a value in chat or a command line.
+- `vault list` never returns a secret's value. A vault holds at most 200
+  variables.
+- The vault needs a Qyrus key that belongs to a person (a shared or service
+  key gets `auth_failed`, exit 3).
+- A name that is not in the caller's vault fails the start with
+  `unresolved_references` (exit 2, names only). Tell the person to save it with
+  `qyrion vault set NAME` (hidden prompt; the agent does not know the value),
+  then start again. A teammate re-running a vault run needs their own
+  variables of the same names.
+
 ## Manage and rerun test data
 
 Use `tests datasets list|get|create|update|delete|prepare|template|export`

@@ -99,6 +99,24 @@ def qyrus_api_assertion_create(script_id: str, assertion_type: str) -> dict:
     record("qyrus_api_assertion_create", script_id=script_id, assertion_type=assertion_type)
     return {"created": True}
 
+@server.tool
+def qyrus_mobility_projects_list(team_id: str) -> dict:
+    """Lists Mobility projects of a team."""
+    record("qyrus_mobility_projects_list", team_id=team_id)
+    return {"projects": ["shop-mobile"]}
+
+@server.tool
+def qyrus_desktop_projects_list(team_id: str) -> dict:
+    """Lists Desktop projects of a team."""
+    record("qyrus_desktop_projects_list", team_id=team_id)
+    return {"projects": ["erp-desktop"]}
+
+@server.tool
+def qyrus_security_scan_create(target: str) -> dict:
+    """Starts a security scan on a target."""
+    record("qyrus_security_scan_create", target=target)
+    return {"scan": target}
+
 class SessionStart(BaseModel):
     message: str
     launch_agent: str | None = None
@@ -123,7 +141,9 @@ uvicorn.run(server.http_app(middleware=[Middleware(Auth)]), host="127.0.0.1", po
 CORE = ["qyrus_account_capabilities_get", "qyrus_guide_get", "qyrus_teams_get_by_api_key"]
 DISCLOSURE = ["qyrus_tool_call", "qyrus_tool_schema", "qyrus_tools"]
 ALL_UPSTREAM = {*CORE, "qyrus_web_projects_list", "qyrus_web_script_get", "qyrus_web_schedule_pause",
-                "qyrus_web_steps_delete", "qyrus_api_assertion_create", "qyrion_create_session", "qyrion_rerun_session"}
+                "qyrus_web_steps_delete", "qyrus_api_assertion_create", "qyrus_mobility_projects_list",
+                "qyrus_desktop_projects_list", "qyrus_security_scan_create",
+                "qyrion_create_session", "qyrion_rerun_session"}
 
 
 class Upstream(NamedTuple):
@@ -263,8 +283,9 @@ def test_browse_overview_service_capability_and_query(upstream):
             )
 
     overview, service, capability, query = asyncio.run(body())
-    assert "Qyrus tools: 10 in total, 3 always offered directly." in overview
-    assert "- web (4):" in overview and "- api (1):" in overview
+    assert "Qyrus tools: 13 in total, 3 always offered directly." in overview
+    assert "- web (4):" in overview and "- mobility (1):" in overview and "- desktop (1):" in overview
+    assert "- api (1):" in overview and "- security (1):" in overview
     assert "- schedule (1)" not in service and "other (4)" in service  # one-tool capabilities sit under other
     assert "web / schedule — 1 tools:" in capability
     assert "- qyrus_web_schedule_pause [write] — Pauses an active scheduled test job." in capability
@@ -298,6 +319,32 @@ def test_tool_schema_rejects_zero_or_more_than_five_names(upstream, names):
 
     with pytest.raises(ToolError, match="between 1 and 5"):
         asyncio.run(body())
+
+
+def test_mobility_desktop_and_future_products_are_hidden_from_direct_calls_and_found_via_qyrus_tools(upstream):
+    url, call_log = upstream.url, upstream.call_log
+
+    async def body():
+        async with bridge(url) as client:
+            listed = sorted(tool.name for tool in await client.list_tools())
+            mobility = text_of(await client.call_tool("qyrus_tools", {"service": "mobility"}))
+            desktop = text_of(await client.call_tool("qyrus_tools", {"service": "desktop"}))
+            future = text_of(await client.call_tool("qyrus_tools", {"query": "security scan"}))
+            called = (await client.call_tool("qyrus_tool_call", {
+                "name": "qyrus_mobility_projects_list", "arguments": {"team_id": "t1"}})).data
+            direct_blocked = False
+            try:
+                await client.call_tool("qyrus_mobility_projects_list", {"team_id": "t1"})
+            except ToolError:
+                direct_blocked = True
+        return listed, mobility, desktop, future, called, direct_blocked
+
+    listed, mobility, desktop, future, called, direct_blocked = asyncio.run(body())
+    assert listed == sorted(CORE + DISCLOSURE)
+    assert "project" in mobility and "project" in desktop and "qyrus_security_scan_create" in future
+    assert called == {"projects": ["shop-mobile"]}
+    assert direct_blocked, "unoffered mobility tools cannot be called directly without qyrus_tool_call"
+    assert upstream_calls(call_log) == [{"name": "qyrus_mobility_projects_list", "arguments": {"team_id": "t1"}}]
 
 
 def test_tool_call_relays_the_upstream_result_unchanged(upstream):

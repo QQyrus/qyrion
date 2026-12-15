@@ -71,9 +71,12 @@ Interpretation:
 | `idempotent_create` | Reported create behavior; inspect live help/contract before using any key mechanism (current CLI has no caller-supplied create key flag) |
 | `web_sessions` | `--platform web --start-url <website-url>` |
 | `web_live_view` | web `--view` / `sessions view` |
+| `local_browser_web_runs` | web `--device-ref desktop:<id>`; `devices list --platform desktop` Local browser column |
 | `run_input_required_exit` | treating `qyrion run` exit `5` as the "agent question pending" signal (older binaries hang until `--timeout` and exit `1` instead) |
 | `compact_session_output` | `sessions steps` / `sessions result` `--compact` and `--fields` (older binaries reject them as unknown options: fall back to the plain `--json` form, paged with `--limit`) |
 | `session_wait_any` | `sessions wait --any <run_id> <run_id> ... --timeout N --json`, one wait over several sessions (older binaries answer "No such command": fall back to one `sessions result --wait` per session, with `sessions question` for each between waits) |
+| `session_stall_wake` | `sessions wait --any` wakes as `stalled`, and `sessions result` carries `run.stalled` / `run.seconds_since_last_event` (a `--wait` returns at once on a stalled run). A stalled session will not move: cancel it, start the scenario again once, and report if it stalls again (older binaries and backends leave the fields out: compare `status`, `step_count` and the newest event across two waits instead) |
+| `vault` | `qyrion vault list`, `set`, `delete` and `--vault` on `run` / `sessions create` (older binaries answer "No such command" or reject the option: use a project, never ask for the value in chat) |
 
 If a required flag is `false`, tell the user which feature the backend/CLI
 does not support yet and degrade (e.g. skip screenshot download) or stop,
@@ -213,16 +216,46 @@ Qyrion MCP discovery tool is `qyrion_capabilities`. Follow
 `test-data-workflows.md` for commands, schemas, revisions and confirmation;
 do not infer support from the plugin version alone.
 
+Your vault (feature `vault`): a private per-person store of test data, used
+with `--vault` instead of `--project`. The two never combine (`--vault takes no
+--project.`, exit 2). The vault needs a Qyrus key that belongs to a person.
+Full rules in `test-data-workflows.md`.
+
+```bash
+qyrion vault list --json                                   # names, kinds, times; a secret's value is never returned
+printf '%s' "$VALUE" | qyrion vault set QBANK_PASSWORD --value-file - --json   # --kind secret|text; hidden prompt on a terminal
+qyrion vault delete QBANK_PASSWORD --yes --json
+qyrion run --vault --message-file ./objective.md --platform web --start-url https://test.example.com --mode ci --jsonl
+```
+
+A name missing from the vault fails the start with `unresolved_references`
+(exit 2), whose remediation is "Save the missing names with `qyrion vault set
+NAME`."
+
 Setup and inventory:
 
 ```bash
 qyrion capabilities --json
 qyrion auth teams --json                 # direct gateway lookup; not the plugin setup gate
 qyrion devices list --platform android --json
+qyrion devices list --platform ios --kind virtual --json   # simulators only; --kind real|virtual
 qyrion apps list --json
 qyrion apps upload ./app.apk --platform android --name "My App" \
   --skip-if-uploaded --json              # sha256 dedup: reuses an identical upload
+qyrion apps upload ./MyApp.app.zip --platform ios --json   # iOS simulator build
 ```
+
+Virtual devices (emulators and simulators): `devices list` rows carry
+`device_kind` (`real` or `virtual`) and the table's Kind column reads "Real",
+"Emulator" (virtual Android) or "Simulator" (virtual iOS). `--kind` filters on
+it; omit it to see every kind. A team whose virtual devices are not switched on
+sees real devices only. `apps list` rows carry `build_target` (`real`,
+`virtual`, `both`, or `null` = not checked yet), shown in the Runs on column as
+"Real devices", "Virtual devices", "Real and virtual" or "Not checked yet". An
+app runs on a device when its target is `both` or equals the device's kind; a
+start on a device the app does not fit is refused with the message returned
+(print it as is, exit codes unchanged). `.app.zip` is the zipped iOS simulator
+`.app` folder, uploaded like an `.ipa` with `--platform ios`.
 
 One-shot run (CI mode — terminates when the objective completes):
 
@@ -246,7 +279,7 @@ qyrion sessions create --message-file ./web-objective.md --platform web \
 qyrion sessions steps <run_id> --locators --json
 ```
 
-Require `web_sessions`; omit mobile-only `--device-ref` and `--app`.
+Require `web_sessions`; omit `--app` and mobile `--device-ref`. A local page takes `desktop:<id>` (`local-browser-runs.md`).
 `run` waits/streams. `sessions create` without `--stream` or `--view`
 returns after bootstrap and submission, while execution continues. Always
 retain the run ID and inspect the terminal result later. It is not proof of
@@ -421,150 +454,8 @@ reviewed `message_inputs`. It requires matching Runbridge deployment; older
 strict backends reject the new field with 422. Verify installed command help
 before invoking it. Existing private-execution requirements still apply.
 
-## Confirming one @NAME as literal data (AS-1436)
+## Literal @NAME, report email and run attribution
 
-`--skip-credential-pattern-matching` is not the tool for an unknown `@NAME`,
-and there is no global "ignore missing variables" switch. A submission whose
-`@NAME` matches no test data in the selected project is rejected with the
-structured `unresolved_references` error, which names each occurrence
-(`field_index`, `start`, `end`, `name`) and never a value:
-
-```bash
-qyrion run --project <project-id> --message-file ./objective.md --platform web \
-  --start-url https://test.example.com --mode ci --jsonl
-# {"error": {"code": "unresolved_references", "message": "... No test data matches @pass1.",
-#            "references": [{"field_index": 0, "start": 12, "end": 18, "name": "pass1"}]}}
-qyrion run --project <project-id> --message-file ./objective.md --platform web \
-  --start-url https://test.example.com --mode ci --jsonl --literal-reference pass1
-```
-
-`--literal-reference NAME` is repeatable and is accepted by `run`,
-`sessions create` and `sessions send`. Each name is resolved against the exact
-text being sent, so it applies to every occurrence of that spelling in that
-message and fails with exit 2 when the message no longer contains it — editing
-the text invalidates an earlier confirmation instead of moving it. It cannot be
-combined with `--secure`, whose reply is never appended as a message. Retried
-starts reuse the first attempt's idempotency key, so a confirmed resend cannot
-produce a second run.
-
-On a terminal the command names the expressions on stderr and asks once; only
-an explicit `y` resends as written, and stdout stays parseable. With
-`--json`/`--jsonl` (or `--no-interactive` on `run`) it exits 2 and returns the
-occurrences instead. Ask the person; never pass `--literal-reference` on your
-own judgement.
-
-A confirmed literal keeps the exact spelling and case the person typed and
-still goes through credential detection — literal is not public text, so
-`Password: @pass1` confirmed as literal remains protected. Never use a
-confirmation to work around a missing variable, and never put a secret value on
-the command line, in a shell history or in machine output in its place: create
-the variable with `projects variables create --value-file <path>`.
-`qyrion capabilities --json` advertises
-`features.literal_reference_confirmation`; it requires a matching Runbridge
-deployment, and an older backend rejects the new field with a plain 422.
-
-## Optional report email (0.4.0)
-
-Email is opt-in on a fresh session: omit `--email` to send no mail when it ends.
-`qyrion run` and `qyrion sessions create` accept repeated `--email address`.
-Never implicitly select the signed-in user or add recipients to an ordinary
-objective. Confirm that sending to those recipients is authorized by the task.
-
-`qyrion tests rerun` and `qyrion sessions rerun` inherit the linked saved test's
-enabled notification recipients when both flags are omitted. An unlinked rerun,
-or a saved test with notifications disabled, sends no email by default.
-Repeated `--email` replaces the defaults for that execution; `--no-email`
-suppresses enabled defaults. These two flags conflict. No opt-out flag is needed
-for a fresh session that has no recipients.
-
-MCP `qyrion_create_session` and `qyrion_send_message` accept the same decisions
-as optional `literal_references`, whose objects are copied verbatim from the
-rejection's `data.references` (hosted MCP: `body.literal_references`, with the
-rejection as `error.code: "unresolved_references"` and
-`error.details.references`). Omitting the field keeps the request older clients
-send.
-
-MCP `qyrion_create_session`, `qyrion_rerun_test` and `qyrion_rerun_session` use
-optional `email_recipients`: omission follows the same fresh/rerun rules, an
-explicit empty array suppresses, and a nonempty array replaces. Hosted MCP
-forwards that field inside its operation's `body`; deployment must enable
-`TESTHUB_MCP_ENABLED` separately from report-email delivery.
-
-Retained TUI `/run` and `/send` take repeated `--literal-reference NAME`
-alongside the message; bare chat has no options, so a rejection there names the
-`/run` or `/send` command that resends the same text with the confirmation
-attached.
-
-Retained TUI `/run`, `/test-rerun` and `/session-rerun` preserve repeated email
-options; reruns accept `--no-email`. `/email address ...` configures the next
-fresh bare-chat session, `/email` shows its count and `/email clear` clears it.
-Selection survives a failed creation and is consumed only after a successful
-fresh start; active-session messages do not change recipients.
-
-Emails contain Download PDF and Download HTML links for the exact report,
-without report attachments. Links expire 48 hours after email is sent and anyone
-with a link can download that report without Qyrus sign-in. Email acceptance
-does not confirm inbox receipt or change the run verdict or CLI exit code.
-At most ten supplied addresses are accepted; trim, lowercase and deduplicate,
-reject invalid addresses, and never print credentials or signed report links.
-Deploy matching TestHub/RunBridge/ArtifactArchiver contracts before the client.
-
-## Email reports from History without rerunning
-
-Use an existing run ID from `qyrion sessions list --json`. This operation does
-not start, resume, finish or cancel an execution and does not edit saved-test
-notifications. Select recipients explicitly; no signed-in user or saved defaults
-are added. Up to ten supplied addresses are trimmed, lowercased and deduplicated.
-
-```console
-qyrion sessions email-report RUN_ID --email qa@example.com --email lead@example.com --idempotency-key share-1 --json
-qyrion sessions email-status RUN_ID REQUEST_ID --json
-```
-
-`--report-type auto` (default), `session` or `rerun` uses the same report
-resolution as the UI. The service reuses an available report or prepares missing
-artifacts through the existing pipeline; it never reruns the test. Both PDF and
-HTML are shared as 48-hour download links, with one separate email per recipient.
-
-Reuse the same key after uncertain acceptance/timeouts. Do not change recipients
-or report type under that key (HTTP 409). A new key intentionally resends. Keep
-the returned request ID for progress lookup. Machine status `queued` describes
-preparation; `accepted` means SMTP/provider acceptance, not mailbox receipt.
-Other terminal statuses are `failed` and `partial_failure`, with sanitized counts
-and error codes only. Human output avoids queue terminology.
-
-TUI uses `/email-report RUN_ID --email qa@example.com --idempotency-key share-1`
-and `/email-status RUN_ID REQUEST_ID`. Repeated `--email` is supported. These
-commands do not consume `/email` choices for the next fresh chat or change the
-active session. Existing fresh omission still means no email; linked rerun
-omission still inherits enabled saved defaults and `--no-email` suppresses them.
-
-Local MCP tools are `qyrion_email_session_report` (run_id, email_recipients,
-idempotency_key, optional report_type) and `qyrion_get_report_email_status`
-(run_id, request_id). Hosted MCP exposes the same operation names through
-`qyrion_search`/`qyrion_execute`; sharing recipients/report_type are nested in
-`body`, while run_id and idempotency_key are top-level operation arguments.
-
-Deploy Runbridge aliases before using these commands:
-- POST `/api/cli/sessions/{run_id}/reports/email` (Idempotency-Key required).
-- GET `/api/cli/sessions/{run_id}/reports/email/{request_id}`.
-
-They share the existing browser handlers, team authorization, request ledger and
-delivery worker. Publish these two aliases in the Runbridge CLI gateway Swagger;
-no new env variables, tables, cloud resources or credentials are introduced.
-Hosted MCP also requires the updated TestHub catalog. No public Qyrion release
-is cut by this change; 0.4.0-beta is published; 0.4.1-beta is prepared but not published.
-
-AS-1728 release preparation: Qyrion **0.4.1-beta** (`0.4.1b0` in Python and
-consumer locks) adds usage-limit codes/messages and exit handling. Publishing
-requires the separately authorized `qyrion/v0.4.1-beta` release branch.
-
-### Attribute agent-launched runs
-
-When you know which host initiated the run, add `--launch-agent <id>` to
-`qyrion run`, `qyrion sessions create`, `qyrion sessions rerun`, or `qyrion tests rerun`.
-For local MCP, pass `launch_agent` in the run-creating tool arguments. For hosted
-MCP, put it in the operation's `body` when its advertised schema includes the
-field. Use a stable lowercase launcher ID (up to 32 characters, starting with a letter;
-separate words with underscores). For example, use `claude_code` for Claude Code. Leave it out when the host is unknown. Check command help
-before passing the option to an older CLI.
+Confirming an unknown `@NAME` as literal data, `--email` report recipients, emailing a
+History report without a rerun, `--launch-agent` and `--final-report` are in
+`cli-contract-reports-and-names.md` beside this file.

@@ -1,0 +1,41 @@
+WEBVTT
+
+1
+00:00:00.400 --> 00:00:05.125
+Sign in to Qyrus, open the menu at the top right, and choose My Account.
+
+2
+00:00:05.375 --> 00:00:10.150
+On your profile, scroll to User Token and select Generate Token.
+
+3
+00:00:10.400 --> 00:00:13.475
+Give the token a name and a short description.
+
+4
+00:00:16.800 --> 00:00:19.225
+For the scope, choose MCP.
+
+5
+00:00:20.500 --> 00:00:25.150
+Now choose the permissions for each service. Grant the ones your tasks need.
+
+6
+00:00:27.500 --> 00:00:31.500
+Do the same on the Web Testing and Test Orchestration tabs.
+
+7
+00:00:36.000 --> 00:00:39.625
+Set an expiry date, up to ninety days from today.
+
+8
+00:00:42.500 --> 00:00:44.825
+Then select Generate Token.
+
+9
+00:00:47.500 --> 00:00:52.500
+Your Qyrus API key is shown only once. It is hidden in this video.
+
+10
+00:00:52.750 --> 00:00:57.925
+Copy it now and save it in your private credentials file, then close the dialog.

@@ -2,6 +2,11 @@
 
 - 2026-11-23: Document explicit agent attribution for Qyrion runs.
 
+## Element checks saved to Web Testing — 2026-12-08
+
+- The run-to-script paragraph points to `references/web-element-check-export.md` for web element checks, captured
+  values and expected results, with the `export` verdicts that make a step a blocked disposition.
+
 ## Product names and teams in SKILL.md — 2026-10-22
 
 - `SKILL.md` says what "save it to my Web Testing" means and to ask which product when "projects" could be Web Testing or

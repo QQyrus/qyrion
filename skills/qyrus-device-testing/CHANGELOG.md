@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — 2026-11-13 (virtual devices)
+
+- New `references/virtual-devices.md`: prefer real devices unless the person asks for an emulator or simulator, or only
+  a simulator build exists; which builds run where (`build_target`, the Runs on column); how to build an iOS simulator
+  app (`xcodebuild ... -sdk iphonesimulator -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO`),
+  zip it with `ditto -c -k --sequesterRsrc --keepParent MyApp.app MyApp.app.zip` and upload it with `--platform ios`.
+- `SKILL.md`: `.app.zip` is an accepted build; device choice points at the new reference. Embedded `cli-contract.md`
+  carries `devices list --kind`, the Kind column, the Runs on column and `.app.zip` uploads.
+- Sources: `docs/plans/df-ai-device-farm-virtual-devices.md` (5.3, 5.4), its `contract.md`, `apps/qyrion/src/qyrion/cli/main.py`.
+
 - 2026-11-23: Document explicit agent attribution for Qyrion runs.
 
 ## Compact session output — 2026-10-22
