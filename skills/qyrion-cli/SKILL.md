@@ -167,16 +167,16 @@ session (answer, read its result, or report it), then wait again on the ids in
 ## Park state: what a stopped stream means
 
 `--until input-required` exiting 0 means the run parked at
-`waiting_user_input`, not that it finished. Distinguish the two park reasons
-by the preceding events:
+`waiting_user_input`. Read `qyrion sessions question <run_id> --json` and
+use `waiting_for` to choose the reply:
 
-- A `clarification_requested` frame precedes the park → the device agent
-  asked a question (`payload.question`, or fetch with
-  `qyrion sessions question <run_id> --json`). Answer it via
-  `sessions send`, or apply the answer-qyrion-agent-questions policy if that
-  skill is available.
-- No clarification event → objective-complete park (live mode). Your next
-  `sessions send` message becomes the next objective.
+- `answer` means an ordinary clarification. Reply with `sessions send` or
+  follow the answer-qyrion-agent-questions skill.
+- `next_instruction` means a live turn has completed or stopped. The next
+  ordinary `sessions send` becomes the next objective.
+- `replay_input` means a live sign-in or saved replay needs a private value.
+  Have the person enter it through the masked `sessions send <run_id>
+  --secure --follow` prompt in an interactive terminal.
 
 A parked session holds a real device. Never end a task with a session still
 parked or running: send a final objective, let it complete, or cancel it.

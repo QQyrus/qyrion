@@ -22,9 +22,8 @@ Create or update variables through `projects variables`. Names use uppercase
 letters, digits and underscores; no `@` prefix is stored. Values are supplied
 by `--value-file <path>` or `--value-file -` (stdin), or the hidden prompt.
 New project variables default to `secret`; updates keep their current kind
-unless `--kind text|secret` is supplied. Changing an existing Secret to Text
-asks for interactive confirmation; automation must pass
-`--confirm-secret-to-text`. Updates require the current `--revision`. Use
+unless `--kind text|secret` is supplied. Saved Secrets can only be replaced as
+Secret. Updates require the current `--revision`. Use
 authorized values only.
 
 ```bash
@@ -37,11 +36,24 @@ qyrion sessions save-test <run-id> --project <project-id> --test-name "Login che
 The objective can say `Log in using @LOGIN_USER and @LOGIN_PASSWORD`.
 Send the reference expressions unresolved; never resolve them in the plugin or
 fetch saved values to construct an objective. `sessions create` also accepts
-`--project`. Follow-up messages use the established session project. A
-reference needs a selected project: without `--project` there is no test data
-to resolve it against. Saving captures Default automatically; old save-data
+`--project`. Supported hosted web and mobile starts use the team default when
+omitted. A selected mobile app supplies its project for variable lookup.
+Follow-up messages use the established session project. Saving captures Default automatically; old save-data
 flags are compatibility options, not an opt-out. New saves do not require
 `prepare`.
+
+For a supported session, use `--test-account ACCOUNT` or a quoted
+`@"Account name"` reference to select a saved account. Launch selection uses
+the team default when `--project` is omitted. Use an explicit project when
+selecting a launch account for a mobile app outside that default. Follow-up
+selection, including a hosted web clarification reply, uses the saved session
+project. Ordinary unquoted `@NAME` references still select variables.
+
+Use `Open @SITE_URL` in a hosted web objective to navigate using a whole
+HTTP(S) URL saved as a Text variable. Keep `--start-url` as the literal launch
+address. JSON and Excel preserve portable navigation URL values and restore
+them to the imported test's dataset. Signed or credential-bearing URLs and
+other saved field values are omitted. Copy preserves available saved data.
 
 ## An @NAME with no test data
 
@@ -108,8 +120,7 @@ string values and optional `--types-file <path|->`, a name-to-`text`/`secret`
 JSON object. Values and types cannot both read from stdin. New dataset keys
 default to `secret` when their kind is omitted; existing keys preserve their
 kind unless the type map explicitly changes it. A type-only update is
-supported. Changing an existing Secret to Text asks interactively or requires
-`--confirm-secret-to-text` in automation. Obtain `template` to get Default's
+supported for Text-to-Secret. Obtain `template` to get Default's
 names with empty values; fill the values explicitly instead of copying secrets
 from Default.
 `template --typed` returns `{ "values": ..., "variable_kinds": ... }`.
@@ -163,7 +174,7 @@ Secret values are masked in ordinary dataset reads; Text values remain visible.
 Templates and type-confirmation checks request metadata only. `export --typed`
 keeps the default values-only format unless explicitly selected and writes
 `{ "values": ..., "variable_kinds": ... }` to the requested file.
-Only an explicit user request to export saved values permits
+Only an explicit user request to export saved Text values permits
 `tests datasets export <dataset-id> --test <test-id> --output <new-local-file>`.
 Do not read/export values merely to choose data or run a test. Never put an
 export in chat, source control or evidence. Deletion needs explicit confirmation
@@ -197,8 +208,8 @@ Replacement objects contain exactly `name`, `previous_id`, `variable_id`.
 Saved-test preference flags are `save_test_data_default` and
 `save_test_data_replacements`; neither is supported on historical-run replay.
 Management edits require revisions; deletion requires `confirmed: true`.
-Create/update schemas accept `kind` or `variable_kinds`; Secret-to-Text changes
-require the top-level `confirm_secret_to_text: true` field.
+Create/update schemas accept `kind` or `variable_kinds`. Saved Secrets stay
+replacement-only.
 After submission retain the new run ID, inspect terminal results and steps,
 and stop task-owned sessions. A successful submission is not a passing test.
 Apply the advisory replay rules in `event-contract.md`: retain separate passed,
@@ -220,3 +231,22 @@ on the user's behalf, invent a receipt, or treat project/dataset Text as permiss
 to send its value literally to the model. The shared client supports typed
 reviewed-input transport for callers that actually collected the explicit choice;
 its decision API uses the CLI gateway alias. This is not a new terminal reveal UI.
+
+# Saved-test links to project test accounts
+
+Check `qyrion capabilities --json` for `saved_test_account_links` before
+using these commands. A same-team Copy creates and links destination accounts.
+After a file import, use this sequence when the rerun reports
+`missing_test_accounts` or when setting up the test in advance.
+
+1. Run `qyrion tests accounts list TEST_ID` to get the destination project,
+   requirement keys, required capabilities, and current revision.
+2. Run `qyrion projects accounts list --project PROJECT_ID` to find a
+   compatible account. If needed, use `qyrion projects accounts create --help`
+   and create a reusable account in the destination project with protected input.
+3. Run `qyrion tests accounts bind TEST_ID --requirement account-1 --account-id ACCOUNT_ID --revision REVISION`.
+   Use the returned revision for another binding. To remove a link, use
+   `--unlink` in place of `--account-id`.
+4. When the response reports `ready: true`, rerun the saved test. Future
+   reruns use the saved links. Another test in the same project can link the
+   same project account by ID.

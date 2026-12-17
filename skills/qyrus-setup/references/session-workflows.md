@@ -134,8 +134,10 @@ the same park. Read `qyrion sessions question <run_id> --json` and act on its
   `qyrion sessions send <run_id> "<next instruction>"`, one instruction per
   send, rather than starting a new session; when the work is done or the run
   is blocked, end the run and report.
-- `replay_input`: a recorded test needs a value only the person has; they
-  enter it with `qyrion sessions send <run_id> --secure`.
+- `replay_input`: a live sign-in or a saved replay needs a private value.
+  The person enters it with `qyrion sessions send <run_id> --secure --follow`
+  in an interactive terminal. For a live `qyrion run --interactive`, the CLI
+  can show the masked prompt itself.
 
 A parked run times out after about ten minutes without a reply, so act on it
 before other work.

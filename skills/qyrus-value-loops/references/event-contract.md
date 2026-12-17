@@ -49,16 +49,21 @@ Terminal set: `completed`, `failed`, `cancelled`, `blocked`, `timed_out`.
 The stream closes after a terminal snapshot.
 
 `waiting_user_input` is the **park state**: the device session stays live
-(and keeps consuming device time) while the run waits for an appended
-message. Two park reasons, distinguishable by the preceding events:
+(and keeps consuming device time) while the run waits for input. The
+preceding events distinguish three park reasons:
 
 1. **Question park** — preceded by `clarification_requested`: the device
    agent is asking the caller something.
 2. **Objective-complete park** (`--mode live` only) — the objective segment
    finished; no clarification event precedes it. The next appended message
    becomes a new objective.
+3. **Secure input** — a live hosted web sign-in or saved replay needs a
+   private reply. An assistant `message_recorded` event has
+   `metadata.kind="replay_input_required"` and `sessions question --json`
+   reports `waiting_for: "replay_input"`. Use `qyrion sessions send <run_id>
+   --secure` for a masked reply. The acknowledgement carries no reply text.
 
-Both are continued with the same `qyrion sessions send <run_id> ...` append.
+Use an ordinary `qyrion sessions send <run_id> ...` for the first two parks.
 `--mode ci` terminates instead of parking on objective completion.
 
 ## Event types (`update` frames)

@@ -1,3 +1,7 @@
+## Unreleased — 2026-12-17 (Session input and portable navigation)
+
+- Document default project and late account selection, secure live OTP routing, and automatic import of safe Text navigation URLs. Sync the shared references packaged with each skill.
+
 ## Unreleased — 2026-12-09 (Mobility and Desktop first-class in MCP progressive wrapper)
 
 - `scripts/qyrus_catalogue.py` and `scripts/qyrus_mcp.py`: add `mobility` (`qyrus_mobility_*`) and `desktop`

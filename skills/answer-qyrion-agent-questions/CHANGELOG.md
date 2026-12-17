@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17 (Secure live and replay prompts)
+
+- Route a live OTP or replay input park to the masked terminal prompt. Use ordinary session replies for normal clarifications.
+
 ## Unreleased — 2026-11-02 (the park is named)
 
 - `sessions question` says `waiting_for` (`answer`, `next_instruction`, `replay_input`) and `last_message`; a

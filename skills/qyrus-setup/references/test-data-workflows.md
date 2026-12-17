@@ -36,11 +36,24 @@ qyrion sessions save-test <run-id> --project <project-id> --test-name "Login che
 The objective can say `Log in using @LOGIN_USER and @LOGIN_PASSWORD`.
 Send the reference expressions unresolved; never resolve them in the plugin or
 fetch saved values to construct an objective. `sessions create` also accepts
-`--project`. Follow-up messages use the established session project. A
-reference needs a selected project: without `--project` there is no test data
-to resolve it against. Saving captures Default automatically; old save-data
+`--project`. Supported hosted web and mobile starts use the team default when
+omitted. A selected mobile app supplies its project for variable lookup.
+Follow-up messages use the established session project. Saving captures Default automatically; old save-data
 flags are compatibility options, not an opt-out. New saves do not require
 `prepare`.
+
+For a supported session, use `--test-account ACCOUNT` or a quoted
+`@"Account name"` reference to select a saved account. Launch selection uses
+the team default when `--project` is omitted. Use an explicit project when
+selecting a launch account for a mobile app outside that default. Follow-up
+selection, including a hosted web clarification reply, uses the saved session
+project. Ordinary unquoted `@NAME` references still select variables.
+
+Use `Open @SITE_URL` in a hosted web objective to navigate using a whole
+HTTP(S) URL saved as a Text variable. Keep `--start-url` as the literal launch
+address. JSON and Excel preserve portable navigation URL values and restore
+them to the imported test's dataset. Signed or credential-bearing URLs and
+other saved field values are omitted. Copy preserves available saved data.
 
 ## An @NAME with no test data
 
@@ -218,3 +231,22 @@ on the user's behalf, invent a receipt, or treat project/dataset Text as permiss
 to send its value literally to the model. The shared client supports typed
 reviewed-input transport for callers that actually collected the explicit choice;
 its decision API uses the CLI gateway alias. This is not a new terminal reveal UI.
+
+# Saved-test links to project test accounts
+
+Check `qyrion capabilities --json` for `saved_test_account_links` before
+using these commands. A same-team Copy creates and links destination accounts.
+After a file import, use this sequence when the rerun reports
+`missing_test_accounts` or when setting up the test in advance.
+
+1. Run `qyrion tests accounts list TEST_ID` to get the destination project,
+   requirement keys, required capabilities, and current revision.
+2. Run `qyrion projects accounts list --project PROJECT_ID` to find a
+   compatible account. If needed, use `qyrion projects accounts create --help`
+   and create a reusable account in the destination project with protected input.
+3. Run `qyrion tests accounts bind TEST_ID --requirement account-1 --account-id ACCOUNT_ID --revision REVISION`.
+   Use the returned revision for another binding. To remove a link, use
+   `--unlink` in place of `--account-id`.
+4. When the response reports `ready: true`, rerun the saved test. Future
+   reruns use the saved links. Another test in the same project can link the
+   same project account by ID.

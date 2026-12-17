@@ -46,14 +46,14 @@ Three equivalent signals:
    creation snapshot before this happens; the error's remediation also
    names it.
 
-A park **without** a preceding `clarification_requested` is an
-objective-complete park, not a question: `sessions question` says
+For an objective-complete park, `sessions question` says
 `waiting_for: "next_instruction"`, `question: null`, and `last_message` is
 what the run found. Do not invent an answer; the next `sessions send` is the
 next instruction to the same run, or the run is ended when the work is done
 (that flow belongs to the calling workflow, `session-workflows.md` "Act on a
-parked session", not this skill). `waiting_for: "replay_input"` is a recorded
-test asking the person for a value (`sessions send --secure`).
+parked session", not this skill). `waiting_for: "replay_input"` is a live
+sign-in or replay asking the person for a private value. Have them enter it
+through the masked prompt or `sessions send --secure --follow` in a terminal.
 
 ## Classify before answering
 
