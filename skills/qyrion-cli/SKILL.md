@@ -81,6 +81,10 @@ Use the throttled update check at task entry via `references/update-checks.md`.
 The version command is `qyrion version --json`; no automatic replacement or
 background scheduler is implied.
 
+**Attribute runs from a known host.** When you start or rerun a Qyrion session, include your host ID if known. Use `codex`, `claude_code`, `antigravity`, or `cursor` for those hosts. Add `--launch-agent <id>` to `qyrion run`, `sessions create`, `sessions rerun`, or `tests rerun`. For local Qyrion MCP pass `launch_agent` in the tool arguments. For hosted Qyrus MCP pass `body.launch_agent` when the tool schema exposes it. Continue without attribution when the host is unknown or the installed version lacks support.
+
+The agent-run examples use Codex. Substitute your own host ID when applicable.
+
 ## Web sessions
 
 For a website, require `features.web_sessions`, then use `--platform web`
@@ -110,7 +114,7 @@ One-shot verification (terminates on objective completion, meaningful exit
 code):
 
 ```bash
-qyrion run "Log in and verify the dashboard loads" \
+qyrion run --launch-agent codex "Log in and verify the dashboard loads" \
   --device-ref <device-ref> --app <app-id> --mode ci --timeout 1800 --jsonl
 ```
 
@@ -124,7 +128,7 @@ Interactive turn loop (live mode parks at `waiting_user_input` between
 objectives, device stays allocated):
 
 ```bash
-qyrion sessions create "Open the app and log in" \
+qyrion sessions create --launch-agent codex "Open the app and log in" \
   --device-ref <device-ref> --app <app-id> --mode live --jsonl
 qyrion sessions stream <run_id> --jsonl --until input-required --max-seconds 900
 qyrion sessions send <run_id> --message-file ./next.md --follow --jsonl
@@ -222,13 +226,3 @@ event `sequence_no` values, and anything left running (there should be
 nothing).
 Retain scoped run/test IDs and outcomes per `references/local-state.md`;
 never write raw objectives, questions, passwords or signed URLs to memory.
-
-### Attribute agent-launched runs
-
-When you know which host initiated the run, add `--launch-agent <id>` to
-`qyrion run`, `qyrion sessions create`, `qyrion sessions rerun`, or `qyrion tests rerun`.
-For local MCP, pass `launch_agent` in the run-creating tool arguments. For hosted
-MCP, put it in the operation's `body` when its advertised schema includes the
-field. Use a stable lowercase launcher ID (up to 32 characters, starting with a letter;
-separate words with underscores). For example, use `claude_code` for Claude Code. Leave it out when the host is unknown. Check command help
-before passing the option to an older CLI.

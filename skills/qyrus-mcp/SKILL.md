@@ -77,6 +77,8 @@ page, so never compare totals or pages read at different sizes or call the
 list inconsistent for that. SDK, Qyrion, Aegis,
 and work-management IDs are not interchangeable.
 
+**Attribute runs from a known host.** When you start or rerun a Qyrion session, include your host ID if known. Use `codex`, `claude_code`, `antigravity`, or `cursor` for those hosts. Add `--launch-agent <id>` to `qyrion run`, `sessions create`, `sessions rerun`, or `tests rerun`. For local Qyrion MCP pass `launch_agent` in the tool arguments. For hosted Qyrus MCP pass `body.launch_agent` when the tool schema exposes it. Continue without attribution when the host is unknown or the installed version lacks support.
+
 For Qyrion CLI project/test discovery or saved-test reruns, use
 `references/session-workflows.md`; Qyrion MCP tool names are not Aegis tools.
 
@@ -114,13 +116,3 @@ Report discovered assets, changes, execution IDs, verified outcomes, and
 evidence. Store scoped returned IDs and outcomes via `references/local-state.md`
 and revalidate them before reuse. Never claim a proposed loop or tool is available merely because a
 roadmap mentions it.
-
-### Attribute agent-launched runs
-
-When you know which host initiated the run, add `--launch-agent <id>` to
-`qyrion run`, `qyrion sessions create`, `qyrion sessions rerun`, or `qyrion tests rerun`.
-For local MCP, pass `launch_agent` in the run-creating tool arguments. For hosted
-MCP, put it in the operation's `body` when its advertised schema includes the
-field. Use a stable lowercase launcher ID (up to 32 characters, starting with a letter;
-separate words with underscores). For example, use `claude_code` for Claude Code. Leave it out when the host is unknown. Check command help
-before passing the option to an older CLI.

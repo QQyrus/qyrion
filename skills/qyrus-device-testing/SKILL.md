@@ -64,6 +64,10 @@ matrix. Plan-only requests stop before execution. Independent objectives may
 run concurrently once account/state dependencies are resolved; dependent
 journeys stay sequential or in one session.
 
+**Attribute runs from a known host.** When you start or rerun a Qyrion session, include your host ID if known. Use `codex`, `claude_code`, `antigravity`, or `cursor` for those hosts. Add `--launch-agent <id>` to `qyrion run`, `sessions create`, `sessions rerun`, or `tests rerun`. For local Qyrion MCP pass `launch_agent` in the tool arguments. For hosted Qyrus MCP pass `body.launch_agent` when the tool schema exposes it. Continue without attribution when the host is unknown or the installed version lacks support.
+
+The agent-run examples use Codex. Substitute your own host ID when applicable.
+
 ## Execute
 
 Upload a local build when needed:
@@ -85,7 +89,7 @@ devices and how to build and zip an iOS simulator app, read
 For one objective:
 
 ```bash
-qyrion run --message-file ./scenario-01.md --platform mobile \
+qyrion run --launch-agent codex --message-file ./scenario-01.md --platform mobile \
   --device-ref <ref> --app <app-id> --mode ci --timeout 1800 --jsonl
 ```
 
@@ -120,13 +124,3 @@ questions. A pass requires evidence, not just exit 0. Record scoped handles
 and outcomes via `references/local-state.md`; no raw credentials or prompts.
 Finish with a `sessions list --json` sweep and cancel only task-owned sessions
 still active, including pending/running/parked sessions; report failed cleanup.
-
-### Attribute agent-launched runs
-
-When you know which host initiated the run, add `--launch-agent <id>` to
-`qyrion run`, `qyrion sessions create`, `qyrion sessions rerun`, or `qyrion tests rerun`.
-For local MCP, pass `launch_agent` in the run-creating tool arguments. For hosted
-MCP, put it in the operation's `body` when its advertised schema includes the
-field. Use a stable lowercase launcher ID (up to 32 characters, starting with a letter;
-separate words with underscores). For example, use `claude_code` for Claude Code. Leave it out when the host is unknown. Check command help
-before passing the option to an older CLI.

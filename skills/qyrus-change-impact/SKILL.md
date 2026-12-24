@@ -109,7 +109,9 @@ API contract execution uses the live Aegis guide and the `qyrus-mcp` skill's
 
 ## Phase 5 — Execute the minimal set
 
-- `run_unchanged` rows with a saved test: `qyrion tests rerun <test-id>
+**Attribute runs from a known host.** When you start or rerun a Qyrion session, include your host ID if known. Use `codex`, `claude_code`, `antigravity`, or `cursor` for those hosts. Add `--launch-agent <id>` to `qyrion run`, `sessions create`, `sessions rerun`, or `tests rerun`. For local Qyrion MCP pass `launch_agent` in the tool arguments. For hosted Qyrus MCP pass `body.launch_agent` when the tool schema exposes it. Continue without attribution when the host is unknown or the installed version lacks support.
+
+- `run_unchanged` rows with a saved test: `qyrion tests rerun --launch-agent <id> <test-id>
   --device-ref <ref> --app <app-id> --jsonl`.
 - `update_then_run`: apply the approved edit (`qyrion tests update`) first,
   then rerun; record before/after.

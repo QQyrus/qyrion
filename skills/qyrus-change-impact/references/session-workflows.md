@@ -35,6 +35,12 @@ Return the link directly when asked. The live view and stream API fields
 serve the running session. Presigned artifact URLs remain private. Email,
 downloads and the local viewer are separate operations.
 
+## Attribute agent launches
+
+When you start or rerun a Qyrion session, include your host ID if known. Use `codex`, `claude_code`, `antigravity`, or `cursor` for those hosts. Add `--launch-agent <id>` to `qyrion run`, `sessions create`, `sessions rerun`, or `tests rerun`. For local Qyrion MCP pass `launch_agent` in the tool arguments. For hosted Qyrus MCP pass `body.launch_agent` when the tool schema exposes it. Continue without attribution when the host is unknown or the installed version lacks support.
+
+The agent-run examples use Codex. Substitute your own host ID when applicable.
+
 ## Name new sessions
 
 `qyrion run` and `qyrion sessions create` accept `--session-name`; `--run-name`
@@ -54,10 +60,10 @@ Examples below omit the wrapper for readability; resolve it from the installed
 plugin root. Objective files and subsequent output follow private execution.
 
 ```bash
-qyrion run --message-file ./objective.md --platform web \
+qyrion run --launch-agent codex --message-file ./objective.md --platform web \
   --start-url https://test.example.com --session-name "AS-609 | S01 | Login" \
   --mode ci --timeout 1800 --jsonl
-qyrion sessions create --message-file ./objective.md --platform mobile \
+qyrion sessions create --launch-agent codex --message-file ./objective.md --platform mobile \
   --device-ref <device-ref> --app <app-id> \
   --session-name "AS-609 | S02 | Onboarding" --mode ci --jsonl
 ```
@@ -100,10 +106,10 @@ labels the new run and does not rename the saved test. Optional `--dataset`
 on `tests rerun` selects a known supported dataset; do not invent one.
 
 ```bash
-qyrion tests rerun <web-test-id> --run-name "AS-609 | S01 | Verification" --json
-qyrion tests rerun <mobile-test-id> --device-ref <device-ref> \
+qyrion tests rerun --launch-agent codex <web-test-id> --run-name "AS-609 | S01 | Verification" --json
+qyrion tests rerun --launch-agent codex <mobile-test-id> --device-ref <device-ref> \
   --app <app-id> --run-name "Onboarding verification" --json
-qyrion sessions rerun <source-run-id> --device-ref <device-ref> \
+qyrion sessions rerun --launch-agent codex <source-run-id> --device-ref <device-ref> \
   --run-name "Prior mobile run replay" --json
 ```
 
@@ -196,13 +202,3 @@ When metered:false is returned, omit quota counters instead of displaying zero.
 Do not infer a balance from run history or retry a start to measure allowance.
 The server's remainingSeconds/resetsAt are authoritative; no allowance top-up
 operation is provided. Older binaries/backends may not support the read yet.
-
-### Attribute agent-launched runs
-
-When you know which host initiated the run, add `--launch-agent <id>` to
-`qyrion run`, `qyrion sessions create`, `qyrion sessions rerun`, or `qyrion tests rerun`.
-For local MCP, pass `launch_agent` in the run-creating tool arguments. For hosted
-MCP, put it in the operation's `body` when its advertised schema includes the
-field. Use a stable lowercase launcher ID (up to 32 characters, starting with a letter;
-separate words with underscores). For example, use `claude_code` for Claude Code. Leave it out when the host is unknown. Check command help
-before passing the option to an older CLI.

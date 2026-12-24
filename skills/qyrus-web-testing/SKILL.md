@@ -24,6 +24,11 @@ Use the scenario's authorized test username/password in the private objective
 or session answer per `references/private-execution.md`. Do not omit the
 password or demand manual login merely because it is a password; actual host
 restrictions still apply. Discard unrelated credentials from SDK Memory.
+
+**Attribute runs from a known host.** When you start or rerun a Qyrion session, include your host ID if known. Use `codex`, `claude_code`, `antigravity`, or `cursor` for those hosts. Add `--launch-agent <id>` to `qyrion run`, `sessions create`, `sessions rerun`, or `tests rerun`. For local Qyrion MCP pass `launch_agent` in the tool arguments. For hosted Qyrus MCP pass `body.launch_agent` when the tool schema exposes it. Continue without attribution when the host is unknown or the installed version lacks support.
+
+The agent-run examples use Codex. Substitute your own host ID when applicable.
+
 Use `references/session-workflows.md` for meaningful session names, scoped
 project/test discovery, and platform-correct saved-test reruns. Preserve explicit
 user names; otherwise use a short scenario label for multi-scenario runs.
@@ -42,7 +47,7 @@ resolved project/module, all step pages, full coverage mapping and read-back.
 3. Run the authorized objective:
 
    ```bash
-   qyrion run --message-file ./web-objective.md --platform web \
+   qyrion run --launch-agent codex --message-file ./web-objective.md --platform web \
      --start-url https://test.example.com --mode ci --timeout 1800 --jsonl
    ```
 
@@ -97,13 +102,3 @@ resolved project/module, all step pages, full coverage mapping and read-back.
 If saving is unavailable, finish the authorized Qyrion verification and keep
 only a sanitized export candidate. State that the durable asset is pending;
 do not fabricate IDs, locators, availability, or saved-test success.
-
-### Attribute agent-launched runs
-
-When you know which host initiated the run, add `--launch-agent <id>` to
-`qyrion run`, `qyrion sessions create`, `qyrion sessions rerun`, or `qyrion tests rerun`.
-For local MCP, pass `launch_agent` in the run-creating tool arguments. For hosted
-MCP, put it in the operation's `body` when its advertised schema includes the
-field. Use a stable lowercase launcher ID (up to 32 characters, starting with a letter;
-separate words with underscores). For example, use `claude_code` for Claude Code. Leave it out when the host is unknown. Check command help
-before passing the option to an older CLI.

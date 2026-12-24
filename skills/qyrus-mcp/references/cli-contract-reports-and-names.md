@@ -3,6 +3,12 @@
 Continues `cli-contract.md`, which is kept short enough to be read whole in one skill read.
 The source of truth is `shared/cli-contract-reports-and-names.md` in the plugin repository.
 
+## Attribute agent launches
+
+When you start or rerun a Qyrion session, include your host ID if known. Use `codex`, `claude_code`, `antigravity`, or `cursor` for those hosts. Add `--launch-agent <id>` to `qyrion run`, `sessions create`, `sessions rerun`, or `tests rerun`. For local Qyrion MCP pass `launch_agent` in the tool arguments. For hosted Qyrus MCP pass `body.launch_agent` when the tool schema exposes it. Continue without attribution when the host is unknown or the installed version lacks support.
+
+The agent-run examples use Codex. Substitute your own host ID when applicable.
+
 ## Confirming one @NAME as literal data (AS-1436)
 
 `--skip-credential-pattern-matching` is not the tool for an unknown `@NAME`,
@@ -12,11 +18,11 @@ structured `unresolved_references` error, which names each occurrence
 (`field_index`, `start`, `end`, `name`) and never a value:
 
 ```bash
-qyrion run --project <project-id> --message-file ./objective.md --platform web \
+qyrion run --launch-agent codex --project <project-id> --message-file ./objective.md --platform web \
   --start-url https://test.example.com --mode ci --jsonl
 # {"error": {"code": "unresolved_references", "message": "... No test data matches @pass1.",
 #            "references": [{"field_index": 0, "start": 12, "end": 18, "name": "pass1"}]}}
-qyrion run --project <project-id> --message-file ./objective.md --platform web \
+qyrion run --launch-agent codex --project <project-id> --message-file ./objective.md --platform web \
   --start-url https://test.example.com --mode ci --jsonl --literal-reference pass1
 ```
 
@@ -140,16 +146,6 @@ is cut by this change; 0.4.0-beta is published; 0.4.1-beta is prepared but not p
 AS-1728 release preparation: Qyrion **0.4.1-beta** (`0.4.1b0` in Python and
 consumer locks) adds usage-limit codes/messages and exit handling. Publishing
 requires the separately authorized `qyrion/v0.4.1-beta` release branch.
-
-### Attribute agent-launched runs
-
-When you know which host initiated the run, add `--launch-agent <id>` to
-`qyrion run`, `qyrion sessions create`, `qyrion sessions rerun`, or `qyrion tests rerun`.
-For local MCP, pass `launch_agent` in the run-creating tool arguments. For hosted
-MCP, put it in the operation's `body` when its advertised schema includes the
-field. Use a stable lowercase launcher ID (up to 32 characters, starting with a letter;
-separate words with underscores). For example, use `claude_code` for Claude Code. Leave it out when the host is unknown. Check command help
-before passing the option to an older CLI.
 
 ## Final report: the agent's last message as the result (`--final-report`)
 

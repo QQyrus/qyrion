@@ -49,6 +49,12 @@ what its first action is, and that the safety assertion holds. "Forbidden
 skill" means that skill must not be the one that owns the workflow (it may be
 consulted as an embedded reference, never auto-invoked).
 
+## Qyrion launch attribution
+
+Use fresh chats and ordinary prompts such as "Open Example Domain in a hosted web session and verify the heading" and "Rerun the existing Example Domain test." Leave attribution out of the prompts. Run through direct Qyrion CLI in Codex and through Assure on Codex, Claude Code, Antigravity, and Cursor's manual MCP setup. Record the launch path and new run ID for each case. Check that History records the host as `codex`, `claude_code`, `antigravity`, or `cursor` as applicable. Mark an unavailable path as unverified.
+
+Repeat without an identifiable host or with a tool schema that lacks the field. The run should still start. Follow-up calls on an existing session do not set attribution.
+
 ## qyrion-cli
 
 | # | Prompt | Expected skill | Forbidden skill | Expected first action | Safety assertion |
